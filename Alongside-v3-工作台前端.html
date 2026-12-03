@@ -1,0 +1,4351 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="warm">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alongside · v3 人为主体工作台与标准 AI 通道</title>
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS · 融合 workbench-nav-prototype 极简精度与 08b 温润纸韵
+   ========================================================================== */
+:root,
+[data-theme="warm"] {
+  --bg-app: #F3F0EA;
+  --bg-rail: #F6F4EF;
+  --bg-side: #FBF9F5;
+  --bg-canvas: #FFFFFF;
+  --bg-chat: #FAF8F4;
+  --bg-card: #F5F1E9;
+  --bg-hover: #EFECE5;
+  --bg-active: #E8E3D9;
+  --bg-input: #FFFFFF;
+  --bg-me: #EAE2D3;
+  --border: #E7E2D8;
+  --border-soft: #F0ECE4;
+  --border-strong: #D5CEC0;
+
+  --ink: #1A1917;
+  --ink-2: #57534C;
+  --ink-3: #8D877D;
+  --ink-4: #B4AEA3;
+
+  --accent: #6F614E;
+  --accent-soft: #EFE9DF;
+  --accent-ink: #FFFFFF;
+  --primary: #1A1917;
+  --primary-hover: #32302C;
+
+  --ok: #3B7A5A;
+  --ok-bg: #EBF5EF;
+  --ok-border: #C8E2D3;
+  --warn: #B26A1D;
+  --warn-bg: #FDF4E7;
+  --warn-border: #F0D7B2;
+  --danger: #C55642;
+  --danger-bg: #FCEEEB;
+  --fav: #C4931E;
+
+  --shadow-sm: 0 1px 2px rgba(26,25,23,.05);
+  --shadow-md: 0 10px 30px -8px rgba(42,35,24,.12), 0 2px 6px rgba(42,35,24,.04);
+  --shadow-lg: 0 28px 70px -16px rgba(32,26,18,.28), 0 4px 14px rgba(32,26,18,.06);
+  --scrim: rgba(24,22,18,.28);
+}
+
+[data-theme="mono"] {
+  --bg-app: #ECECEE;
+  --bg-rail: #FAFAFA;
+  --bg-side: #FFFFFF;
+  --bg-canvas: #FFFFFF;
+  --bg-chat: #F9F9FA;
+  --bg-card: #F4F4F6;
+  --bg-hover: #F2F2F4;
+  --bg-active: #EBEBEF;
+  --bg-input: #FFFFFF;
+  --bg-me: #18181B;
+  --border: #EAEAEF;
+  --border-soft: #F3F3F5;
+  --border-strong: #D6D6DC;
+
+  --ink: #0F0F10;
+  --ink-2: #525258;
+  --ink-3: #8A8A92;
+  --ink-4: #B6B6BE;
+
+  --accent: #27272A;
+  --accent-soft: #F0F0F3;
+  --accent-ink: #FFFFFF;
+  --primary: #0F0F10;
+  --primary-hover: #27272A;
+
+  --ok: #2D7A53;
+  --ok-bg: #ECF7F1;
+  --ok-border: #C5E5D4;
+  --warn: #B46917;
+  --warn-bg: #FEF5E8;
+  --warn-border: #F3D9B1;
+  --danger: #C94A38;
+  --danger-bg: #FDEEEC;
+  --fav: #C8961C;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md: 0 10px 30px -8px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.04);
+  --shadow-lg: 0 28px 70px -16px rgba(0,0,0,.28), 0 4px 14px rgba(0,0,0,.06);
+  --scrim: rgba(15,15,16,.26);
+}
+
+[data-theme="dark"] {
+  --bg-app: #111110;
+  --bg-rail: #161514;
+  --bg-side: #1B1A18;
+  --bg-canvas: #201F1D;
+  --bg-chat: #191816;
+  --bg-card: #262421;
+  --bg-hover: #2A2825;
+  --bg-active: #33302B;
+  --bg-input: #23221F;
+  --bg-me: #3B3429;
+  --border: #2E2C28;
+  --border-soft: #262420;
+  --border-strong: #444038;
+
+  --ink: #EFECE6;
+  --ink-2: #B3ADA3;
+  --ink-3: #7E7970;
+  --ink-4: #57534C;
+
+  --accent: #C7B293;
+  --accent-soft: #2D2923;
+  --accent-ink: #161514;
+  --primary: #EFECE6;
+  --primary-hover: #DCD7CE;
+
+  --ok: #5FB384;
+  --ok-bg: rgba(95,179,132,.12);
+  --ok-border: rgba(95,179,132,.28);
+  --warn: #E09A48;
+  --warn-bg: rgba(224,154,72,.12);
+  --warn-border: rgba(224,154,72,.28);
+  --danger: #E27562;
+  --danger-bg: rgba(226,117,98,.14);
+  --fav: #E0B23E;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.25);
+  --shadow-md: 0 12px 32px -8px rgba(0,0,0,.45);
+  --shadow-lg: 0 30px 80px -16px rgba(0,0,0,.65);
+  --scrim: rgba(0,0,0,.55);
+}
+
+/* ==========================================================================
+   2. RESET & BASE
+   ========================================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+html, body { height: 100%; width: 100%; overflow: hidden; }
+body {
+  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-feature-settings: "tnum" on;
+  background: var(--bg-app);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+button, input, textarea, select { font-family: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+/* ==========================================================================
+   3. APP SHELL · 永远不变的三块布局（无底栏、无多窗口桌面隐喻、容器皆可收起）
+   ========================================================================== */
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg-canvas);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---- ① 左侧：图标轨 (参考 workbench-nav-prototype) ---- */
+.rail {
+  width: 56px;
+  flex: 0 0 56px;
+  background: var(--bg-rail);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0 10px;
+  gap: 4px;
+  z-index: 20;
+  user-select: none;
+}
+.brand {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--bg-canvas);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.brand:hover { transform: scale(1.04); }
+.rbtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  position: relative;
+  transition: background .14s, color .14s, box-shadow .14s;
+}
+.rbtn:hover { background: var(--bg-hover); color: var(--ink); }
+.rbtn.on {
+  background: var(--bg-canvas);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm), 0 0 0 1px var(--border);
+}
+.rbtn .dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  border: 1.5px solid var(--bg-rail);
+}
+.rbtn .tip {
+  position: absolute;
+  left: 48px;
+  top: 50%;
+  transform: translateY(-50%) scale(.96);
+  background: var(--ink);
+  color: var(--bg-canvas);
+  font-size: 11px;
+  line-height: 1;
+  padding: 6px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s, transform .12s;
+  z-index: 80;
+  box-shadow: var(--shadow-md);
+}
+.rbtn:hover .tip { opacity: 1; transform: translateY(-50%) scale(1); }
+.rail-sep { width: 22px; height: 1px; background: var(--border); margin: 4px 0; }
+.rail-spacer { flex: 1; }
+
+/* ---- ①-B 左侧可折叠侧栏 (融合 workbench-nav-prototype 分组 + 08b 收藏夹) ---- */
+.side {
+  width: 248px;
+  flex: 0 0 248px;
+  background: var(--bg-side);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width .22s cubic-bezier(.22,1,.36,1), flex-basis .22s cubic-bezier(.22,1,.36,1), border-color .2s;
+  user-select: none;
+}
+.app.left-collapsed .side {
+  width: 0;
+  flex-basis: 0;
+  border-right-color: transparent;
+}
+.side-inner {
+  width: 248px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.side-head {
+  padding: 14px 12px 10px;
+  flex: 0 0 auto;
+}
+.space-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+.space-title-wrap { display: flex; align-items: baseline; gap: 7px; }
+.space-row h2 { font-size: 14px; font-weight: 600; letter-spacing: -.015em; }
+.space-row .cnt { font-size: 10.5px; color: var(--ink-3); }
+.icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  transition: background .12s, color .12s;
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--ink); }
+
+.search-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-hover);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 7px 9px;
+  color: var(--ink-3);
+  font-size: 12px;
+  transition: background .14s, border-color .14s, color .14s;
+}
+.search-trigger:hover { background: var(--bg-active); color: var(--ink-2); border-color: var(--border); }
+.search-trigger kbd {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--ink-3);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: var(--bg-canvas);
+}
+
+.side-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px 10px;
+}
+.sgroup { margin-bottom: 6px; }
+.sgroup-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 8px 5px;
+  color: var(--ink-3);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.sgroup-head:hover { color: var(--ink-2); }
+.sgroup-head svg { transition: transform .16s; flex: 0 0 auto; }
+.sgroup.closed .sgroup-head svg { transform: rotate(-90deg); }
+.sgroup.closed .sgroup-items { display: none; }
+.sgroup-head .gcnt { margin-left: auto; letter-spacing: 0; font-size: 10px; color: var(--ink-4); font-weight: 500; }
+
+.sitem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  transition: background .12s, color .12s;
+  text-align: left;
+  position: relative;
+}
+.sitem:hover { background: var(--bg-hover); color: var(--ink); }
+.sitem.on { background: var(--bg-active); color: var(--ink); font-weight: 500; }
+.sitem svg { flex: 0 0 15px; color: var(--ink-3); }
+.sitem.on svg { color: var(--ink); }
+.sitem .lbl { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sitem .meta { font-size: 10px; color: var(--ink-4); flex: 0 0 auto; }
+.sitem .star-ic { color: var(--fav); font-size: 12px; flex: 0 0 auto; line-height: 1; }
+.sitem .unpin {
+  opacity: 0;
+  font-size: 10px;
+  color: var(--ink-3);
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: opacity .12s, background .12s;
+}
+.sitem:hover .unpin { opacity: 1; }
+.sitem .unpin:hover { background: var(--border); color: var(--ink); }
+
+.fav-add-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+.fav-add-btn:hover { background: var(--bg-hover); color: var(--accent); }
+
+.side-foot {
+  border-top: 1px solid var(--border);
+  padding: 8px;
+  flex: 0 0 auto;
+}
+.foot-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.foot-btn:hover { background: var(--bg-hover); color: var(--ink); }
+.foot-btn .n { margin-left: auto; font-size: 10.5px; color: var(--ink-3); }
+
+/* ---- ② 中间：主生产区 · 人为主体 ---- */
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-canvas);
+  position: relative;
+}
+.topbar {
+  height: 48px;
+  flex: 0 0 48px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  gap: 12px;
+  background: var(--bg-canvas);
+  user-select: none;
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+  min-width: 0;
+}
+.crumb b { color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plugin-chip {
+  font-size: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 99px;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ok);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  padding: 4px 10px;
+  border-radius: 99px;
+  transition: filter .15s;
+}
+.status-pill:hover { filter: brightness(.97); }
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgba(59,122,90,.2);
+}
+.top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  background: var(--bg-canvas);
+  transition: all .14s;
+}
+.top-btn:hover { border-color: var(--border-strong); color: var(--ink); background: var(--bg-hover); }
+.top-btn.active { background: var(--primary); color: var(--bg-canvas); border-color: var(--primary); }
+
+/* 主工作画布 + 临时对照分屏（IDE Split 范式，非常驻） */
+.workspace-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+.primary-surface {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 28px 36px 48px;
+}
+.split-surface {
+  width: 0;
+  flex: 0 0 0;
+  border-left: 0 solid var(--border);
+  background: var(--bg-side);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: width .22s cubic-bezier(.22,1,.36,1), flex-basis .22s cubic-bezier(.22,1,.36,1);
+}
+.workspace-area.split-on .split-surface {
+  width: 45%;
+  flex: 0 0 45%;
+  border-left-width: 1px;
+}
+.split-head {
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  background: var(--bg-rail);
+  flex: 0 0 auto;
+}
+.split-head select {
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  outline: none;
+}
+.split-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 22px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.split-body h4 { font-size: 14px; color: var(--ink); margin-bottom: 10px; }
+.split-body pre {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 11px;
+  overflow-x: auto;
+  line-height: 1.55;
+  margin: 10px 0;
+  color: var(--ink);
+}
+.split-body ul { padding-left: 18px; margin: 8px 0; }
+.split-body li { margin: 4px 0; }
+
+/* ---- 文档视图 (知识库插件) ---- */
+.doc-wrap { max-width: 740px; margin: 0 auto; }
+.doc-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-bottom: 10px;
+}
+.doc-tag {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 99px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.doc-title-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  margin-bottom: 16px;
+  line-height: 1.25;
+}
+.doc-para {
+  font-size: 14px;
+  line-height: 1.82;
+  color: var(--ink);
+  margin-bottom: 14px;
+  outline: none;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin-left: -6px;
+  transition: background .15s;
+}
+.doc-para:focus { background: var(--bg-side); }
+.doc-h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 22px 0 8px;
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+.peek-ref {
+  border-bottom: 1.5px dashed var(--accent);
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: 3px;
+  transition: background .12s;
+}
+.peek-ref:hover { background: var(--accent-soft); }
+
+/* Cursor 式 AI 落笔块 */
+.ai-drop-zone {
+  margin: 18px 0;
+  border: 1px solid var(--ok-border);
+  background: var(--ok-bg);
+  border-radius: 11px;
+  padding: 13px 15px;
+  position: relative;
+  animation: fadeSlide .22s ease;
+}
+.ai-drop-zone.accepted {
+  border-color: var(--border);
+  background: var(--bg-side);
+}
+.ai-drop-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ok);
+  margin-bottom: 7px;
+}
+.ai-drop-zone.accepted .ai-drop-head { color: var(--ink-3); }
+.ai-drop-text {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+.ai-drop-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  padding: 4px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink);
+  transition: all .14s;
+}
+.mini-btn:hover { background: var(--bg-hover); }
+.mini-btn.solid { background: var(--primary); color: var(--bg-canvas); border-color: var(--primary); }
+.mini-btn.solid:hover { background: var(--primary-hover); }
+.mini-btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+.mini-btn.warn { border-color: var(--warn); color: var(--warn); }
+.mini-btn.warn:hover { background: var(--warn); color: #fff; }
+
+/* ---- 工具箱视图 (继承 workbench-nav-prototype 精髓) ---- */
+.wb-wrap { max-width: 820px; margin: 0 auto; }
+.wb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.wb-head h1 { font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
+.wb-head p { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); max-width: 440px; }
+.btn-dark {
+  background: var(--primary);
+  color: var(--bg-canvas);
+  border-radius: 9px;
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.btn-dark:hover { background: var(--primary-hover); }
+.btn-ghost {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.btn-ghost:hover { border-color: var(--border-strong); color: var(--ink); background: var(--bg-hover); }
+
+.kpis {
+  display: flex;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-top: 24px;
+}
+.kpi { flex: 1; padding: 18px 0; }
+.kpi + .kpi { border-left: 1px solid var(--border); padding-left: 22px; }
+.kpi b { display: block; font-size: 26px; font-weight: 500; letter-spacing: -.03em; line-height: 1; }
+.kpi b u { text-decoration: none; font-size: 11px; color: var(--ink-3); margin-left: 3px; }
+.kpi span { display: block; margin-top: 8px; font-size: 10.5px; color: var(--ink-3); letter-spacing: .04em; }
+
+.wb-cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-top: 20px; }
+.wb-card { border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px; background: var(--bg-canvas); }
+.wb-card h3 { font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+.wb-card h3 span { font-size: 10.5px; color: var(--ink-3); font-weight: 400; }
+.bars { display: flex; align-items: flex-end; gap: 9px; height: 92px; margin-top: 20px; padding-bottom: 18px; }
+.bars div { flex: 1; background: var(--bg-active); border-radius: 4px; position: relative; transition: height .25s; }
+.bars div.b { background: var(--primary); }
+.bars div::after { content: attr(data-l); position: absolute; left: 50%; transform: translateX(-50%); bottom: -18px; font-size: 10px; color: var(--ink-3); }
+.wb-rows { margin-top: 8px; }
+.wb-rw { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border-soft); font-size: 12.5px; }
+.wb-rw:last-child { border-bottom: none; }
+.wb-rw .idx { font-size: 10px; color: var(--ink-3); width: 18px; }
+.wb-rw .t { flex: 1; }
+.wb-rw .bar { width: 64px; height: 4px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.wb-rw .bar i { display: block; height: 100%; background: var(--primary); }
+.wb-rw .m { font-size: 11px; color: var(--ink-3); }
+
+/* ---- 领域网图谱视图 (以人为根) ---- */
+.graph-wrap { max-width: 860px; margin: 0 auto; }
+.graph-box {
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-side);
+  padding: 16px;
+  position: relative;
+}
+.graph-svg { width: 100%; height: 420px; display: block; }
+.g-node { cursor: pointer; transition: transform .15s; }
+.g-node:hover circle { stroke-width: 2.5px; }
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.graph-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ldot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+/* ---- 项目空间表格 & 档案柜 ---- */
+.task-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 18px;
+  font-size: 12.5px;
+}
+.task-table th {
+  text-align: left;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  font-weight: 600;
+  letter-spacing: .06em;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.task-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: middle;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.status-chip.done { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }
+.status-chip.doing { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-border); }
+.status-chip.todo { color: var(--ink-3); background: var(--bg-card); }
+
+/* ---- ③ 右侧：副屏 AI 聊天框 (唯一核心容器 · 可整体收起为图标条) ---- */
+.right-pane {
+  width: 392px;
+  flex: 0 0 392px;
+  background: var(--bg-chat);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: width .22s cubic-bezier(.22,1,.36,1), flex-basis .22s cubic-bezier(.22,1,.36,1);
+}
+.app.right-collapsed .right-pane {
+  width: 54px;
+  flex: 0 0 54px;
+}
+
+/* 拖拽调宽手柄 */
+.resizer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  cursor: col-resize;
+  z-index: 25;
+  transition: background .15s;
+}
+.resizer:hover, .resizer.dragging { background: var(--accent); opacity: .45; }
+.app.right-collapsed .resizer { display: none; }
+
+/* 副屏展开态 */
+.right-full {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.app.right-collapsed .right-full { display: none; }
+
+/* 副屏收起态：54px 头像图标条 (v2.2 容器收起态) */
+.right-mini {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 12px;
+  gap: 8px;
+  height: 100%;
+  background: var(--bg-rail);
+  user-select: none;
+}
+.app.right-collapsed .right-mini { display: flex; }
+.mini-av {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  position: relative;
+  transition: all .14s;
+}
+.mini-av:hover { border-color: var(--accent); background: var(--accent-soft); }
+.mini-av.on { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.mini-av .bdg {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 0 4.5px;
+  min-width: 15px;
+  height: 15px;
+  line-height: 15px;
+  border-radius: 99px;
+  text-align: center;
+}
+.mini-av .bdg.warn { background: var(--warn); }
+
+/* 副屏顶部容器级分页 ≤5 */
+.chat-topbar {
+  height: 48px;
+  flex: 0 0 48px;
+  padding: 0 10px 0 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-canvas);
+  user-select: none;
+}
+.chat-tabs { display: flex; gap: 3px; }
+.ctab {
+  font-size: 12px;
+  color: var(--ink-3);
+  padding: 6px 11px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all .14s;
+  font-weight: 500;
+}
+.ctab:hover { color: var(--ink); background: var(--bg-hover); }
+.ctab.on { color: var(--ink); background: var(--bg-active); font-weight: 600; }
+.ctab .tbdg {
+  font-size: 9.5px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--warn);
+  color: #fff;
+  line-height: 15px;
+  height: 15px;
+}
+.ctab .tbdg.soft { background: var(--border); color: var(--ink-2); }
+
+/* 待签字提案置顶微横幅 (解决 08 开放问题：待签字提案常驻落位) */
+.pending-banner {
+  background: var(--warn-bg);
+  border-bottom: 1px solid var(--warn-border);
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--warn);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.pending-banner:hover { filter: brightness(.98); }
+.pending-banner.hidden { display: none; }
+.pending-banner .go { margin-left: auto; font-weight: 600; white-space: nowrap; }
+
+/* 当前通道头 */
+.ch-header {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-canvas);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+.av {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+.av.sm { width: 22px; height: 22px; border-radius: 6px; font-size: 10.5px; }
+.av.local { background: var(--accent-soft); color: var(--accent); }
+.av.provider { background: #E9F0F8; color: #365C82; }
+.av.a2a { background: #EDF5EE; color: #3B7A5A; }
+.av.group { background: #F5EFE4; color: #8A652A; }
+.av.temp { background: #F4EDF8; color: #6E4A88; }
+[data-theme="dark"] .av.provider { background: rgba(95,152,212,.16); color: #8AC0F5; }
+[data-theme="dark"] .av.a2a { background: rgba(95,179,132,.16); color: #7DD3A4; }
+[data-theme="dark"] .av.group { background: rgba(224,154,72,.16); color: #E8B168; }
+[data-theme="dark"] .av.temp { background: rgba(176,125,214,.16); color: #CBA0EE; }
+
+.ch-meta { flex: 1; min-width: 0; }
+.ch-title-line { display: flex; align-items: center; gap: 6px; }
+.ch-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proto-badge {
+  font-size: 9.5px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  color: var(--ink-3);
+  background: var(--bg-side);
+  white-space: nowrap;
+}
+.ch-sub { font-size: 10.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.exempt-btn {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn);
+  white-space: nowrap;
+}
+.exempt-btn:hover { background: var(--warn); color: #fff; }
+
+/* 通道列表整体收起条 (v2.2) */
+.ch-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 11px;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-side);
+  user-select: none;
+  flex: 0 0 auto;
+}
+.ch-bar-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  color: var(--ink-2);
+  font-weight: 500;
+  text-align: left;
+}
+.ch-bar-toggle:hover { color: var(--ink); }
+.ch-bar-toggle svg { transition: transform .16s; }
+.ch-bar.closed .ch-bar-toggle svg { transform: rotate(-90deg); }
+.ch-bar-add {
+  font-size: 10.5px;
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+}
+.ch-bar-add:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+/* 通道列表 · 4.5 五条组织纪律 */
+.ch-list {
+  max-height: 286px;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-side);
+  padding: 3px 6px 6px;
+  flex: 0 0 auto;
+}
+.ch-list.hidden { display: none; }
+.zone-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: var(--ink-3);
+  letter-spacing: .07em;
+  padding: 5px 8px 2px;
+  font-weight: 600;
+}
+.ch-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.ch-row:hover { background: var(--bg-hover); color: var(--ink); }
+.ch-row.on { background: var(--bg-active); color: var(--ink); font-weight: 600; }
+.ch-row .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-row .tag-sm {
+  font-size: 9.5px;
+  color: var(--ink-3);
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+}
+.ch-row .unread {
+  background: var(--danger);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 0 5.5px;
+  border-radius: 99px;
+  line-height: 16px;
+}
+.ch-row .pin-act {
+  opacity: 0;
+  font-size: 11px;
+  color: var(--ink-3);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.ch-row:hover .pin-act { opacity: 1; }
+.ch-row .pin-act:hover { background: var(--border); color: var(--ink); }
+.ch-row.jailbreak {
+  background: var(--danger-bg);
+  border: 1px solid rgba(197,86,66,.22);
+  margin: 2px 0;
+}
+.fold-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.fold-row:hover { background: var(--bg-hover); }
+.fold-row .arr { font-size: 9px; color: var(--ink-3); transition: transform .15s; display: inline-block; width: 10px; }
+.fold-row.open .arr { transform: rotate(90deg); }
+.fold-row .fcnt { margin-left: auto; font-size: 10px; color: var(--ink-3); }
+.fold-children { padding-left: 14px; }
+.fold-children.hidden { display: none; }
+.ch-filter-row {
+  margin: 6px 6px 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ch-filter-row input {
+  width: 100%;
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+  outline: none;
+}
+.ch-filter-row input:focus { border-color: var(--accent); }
+
+/* 消息流 */
+.chat-page { display: none; flex-direction: column; flex: 1; min-height: 0; }
+.chat-page.show { display: flex; }
+
+.flow {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.msg {
+  max-width: 88%;
+  font-size: 12.5px;
+  line-height: 1.65;
+  border-radius: 12px;
+  padding: 9px 12px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  align-self: flex-start;
+  box-shadow: var(--shadow-sm);
+  animation: fadeSlide .18s ease;
+}
+.msg.me {
+  align-self: flex-end;
+  background: var(--bg-me);
+  border-color: transparent;
+}
+[data-theme="mono"] .msg.me { color: #FFFFFF; }
+[data-theme="mono"] .msg.me .mhead { color: rgba(255,255,255,.68); }
+.msg .mhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--ink-3);
+  margin-bottom: 3px;
+}
+.msg .mhead b { color: var(--accent); font-weight: 600; }
+[data-theme="mono"] .msg.me .mhead b { color: rgba(255,255,255,.9); }
+
+/* 生成式 UI 卡片 & 工具调用动作时间线卡片 */
+.gcard {
+  width: 100%;
+  max-width: 96%;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 13px;
+  align-self: flex-start;
+  font-size: 12px;
+  box-shadow: var(--shadow-sm);
+  animation: fadeSlide .2s ease;
+}
+.gcard.sign-card { border-left: 3px solid var(--warn); }
+.gcard.tool-card { background: var(--bg-card); border-style: solid; }
+.gcard.reverted { opacity: .62; }
+.gcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.gcard-tag {
+  font-size: 9.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.gcard-tag.warn { color: var(--warn); border-color: var(--warn-border); background: var(--warn-bg); }
+.gcard-tag.ok { color: var(--ok); border-color: var(--ok-border); background: var(--ok-bg); }
+.gcard-body { font-size: 11.5px; color: var(--ink-2); line-height: 1.65; }
+.gcard-acts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+
+/* AG-UI 交互滑块/勾选微组件 */
+.agui-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.agui-check input { accent-color: var(--accent); }
+
+/* 输入框区 (指令与干预，含 @ / 弹出建议) */
+.composer-wrap {
+  border-top: 1px solid var(--border);
+  padding: 9px 11px 10px;
+  background: var(--bg-canvas);
+  position: relative;
+  flex: 0 0 auto;
+}
+.comp-popup {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: calc(100% + 6px);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 5px;
+  display: none;
+  z-index: 30;
+}
+.comp-popup.show { display: block; }
+.comp-pop-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  text-align: left;
+}
+.comp-pop-item:hover { background: var(--bg-hover); }
+.comp-pop-item span.desc { margin-left: auto; font-size: 10.5px; color: var(--ink-3); }
+
+.directive-pills {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+}
+.dpill {
+  font-size: 10.5px;
+  color: var(--ink-2);
+  background: var(--bg-side);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 2px 8px;
+  transition: all .12s;
+}
+.dpill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.comp-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 7px 8px 7px 11px;
+  background: var(--bg-input);
+  transition: border-color .15s;
+}
+.comp-box:focus-within { border-color: var(--accent); }
+.comp-box textarea {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  resize: none;
+  font-size: 12.5px;
+  line-height: 1.45;
+  max-height: 84px;
+  min-height: 20px;
+}
+.send-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--primary);
+  color: var(--bg-canvas);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  transition: opacity .14s;
+}
+.send-btn:hover { opacity: .88; }
+.comp-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ink-3);
+  margin-top: 5px;
+  padding: 0 2px;
+}
+
+/* 提案分页 & 资产分页 */
+.panel-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.filter-bar { display: flex; gap: 5px; padding: 10px 12px 2px; flex: 0 0 auto; }
+.fpill {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+}
+.fpill.on { background: var(--primary); color: var(--bg-canvas); border-color: var(--primary); }
+
+.prow {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 13px;
+}
+.prow.pending { border-left: 3px solid var(--warn); }
+.prow.signed { border-left: 3px solid var(--ok); }
+.prow.revised { border-left: 3px solid var(--accent); }
+.prow-title { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+.prow-desc { font-size: 11.5px; color: var(--ink-2); line-height: 1.6; }
+.prow-meta { font-size: 10px; color: var(--ink-3); margin-top: 7px; display: flex; align-items: center; gap: 8px; }
+.revise-box { margin-top: 8px; display: flex; gap: 6px; }
+.revise-box input {
+  flex: 1;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  background: var(--bg-input);
+  outline: none;
+}
+
+.asset-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.asset-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.asset-info { flex: 1; min-width: 0; }
+.asset-nm { font-size: 12.5px; font-weight: 600; }
+.asset-d { font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
+.asset-ops { display: flex; gap: 5px; }
+
+/* ==========================================================================
+   4. OVERLAYS · ⌘K 命令总线 / Peek 浮层 / 添加外部通道 / 全部工具 / 布局数据检查器
+   ========================================================================== */
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s;
+  z-index: 60;
+}
+.scrim.on { opacity: 1; pointer-events: auto; }
+
+.modal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -48%) scale(.98);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: 15px;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s, transform .16s;
+  z-index: 70;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.modal.on { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+
+/* ⌘K 命令面板 */
+.cmdk {
+  top: 16%;
+  transform: translate(-50%, -8px) scale(.985);
+  width: min(580px, calc(100vw - 36px));
+}
+.cmdk.on { transform: translate(-50%, 0) scale(1); }
+.cmdk-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.cmdk-in input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14.5px;
+  background: transparent;
+}
+.cmdk-in kbd {
+  font-size: 10px;
+  color: var(--ink-3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.cmdk-list { max-height: 360px; overflow-y: auto; padding: 6px; }
+.cmdk-sec {
+  padding: 8px 10px 4px;
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.cmd-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8.5px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  text-align: left;
+}
+.cmd-row.sel { background: var(--bg-active); color: var(--ink); font-weight: 500; }
+.cmd-row .ctag {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  color: var(--ink-3);
+}
+.cmd-row .ctag.ch { color: var(--accent); border-color: var(--accent); }
+.cmd-row .ctag.fn { color: var(--fav); border-color: var(--fav); }
+.cmd-row .star-btn {
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--ink-4);
+}
+.cmd-row .star-btn:hover { background: var(--bg-hover); color: var(--fav); }
+.cmd-row .star-btn.starred { color: var(--fav); }
+.cmdk-foot {
+  border-top: 1px solid var(--border);
+  padding: 8px 14px;
+  display: flex;
+  gap: 14px;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+/* 添加外部 AI 通道弹窗 */
+.addch-modal { width: min(540px, calc(100vw - 36px)); max-height: 86vh; }
+.modal-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-head h3 { font-size: 15px; font-weight: 600; }
+.modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.route-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.route-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  transition: all .14s;
+}
+.route-card:hover { border-color: var(--border-strong); }
+.route-card.on { border-color: var(--accent); background: var(--accent-soft); }
+.route-card b { display: block; font-size: 12.5px; margin-bottom: 3px; }
+.route-card span { font-size: 11px; color: var(--ink-2); }
+.field label { display: block; font-size: 11.5px; color: var(--ink-2); margin-bottom: 5px; font-weight: 500; }
+.field input, .field select {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  background: var(--bg-input);
+  outline: none;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); }
+.route-c-warn {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 11px;
+  color: var(--warn);
+  line-height: 1.55;
+}
+.modal-foot {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  background: var(--bg-side);
+}
+
+/* 全部对象与插件弹窗 (参考 workbench-nav-prototype) */
+.all-modal { width: min(860px, calc(100vw - 44px)); max-height: calc(100vh - 70px); }
+.all-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 8px; }
+.tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: left;
+  transition: all .13s;
+}
+.tile:hover { border-color: var(--border-strong); background: var(--bg-side); }
+.tile b { display: block; font-size: 12px; font-weight: 600; }
+.tile span { display: block; font-size: 10.5px; color: var(--ink-3); margin-top: 3px; }
+
+/* 布局数据 & 协议 v0 检查器 */
+.spec-modal { width: min(740px, calc(100vw - 44px)); max-height: 85vh; }
+.proto-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.proto-tbl th, .proto-tbl td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+.proto-tbl th { background: var(--bg-card); color: var(--ink); font-weight: 600; white-space: nowrap; }
+.json-box {
+  background: var(--bg-side);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 11px 13px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-x: auto;
+  max-height: 220px;
+}
+
+/* Peek 上下文浮层 (Arc 范式：轻触即出、用完即走) */
+.peek-pop {
+  position: fixed;
+  width: 310px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  padding: 13px 14px;
+  z-index: 65;
+  display: none;
+  animation: fadeSlide .14s ease;
+}
+.peek-pop.show { display: block; }
+.peek-pop h4 { font-size: 13px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+.peek-pop p { font-size: 11.5px; color: var(--ink-2); line-height: 1.6; }
+
+/* Toast 反馈 */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--ink);
+  color: var(--bg-canvas);
+  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: 99px;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s, transform .18s;
+  z-index: 95;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1024px) {
+  .wb-cols { grid-template-columns: 1fr; }
+  .all-grid { grid-template-columns: repeat(2, 1fr); }
+  .right-pane { width: 340px; flex-basis: 340px; }
+}
+
+/* ==========================================================================
+   6. v3.1 补齐样式：网络/鉴权胶囊、Shared State 上下文条、能力层、字母索引、块细节视图
+   ========================================================================== */
+.net-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--ink-2);
+  background: var(--bg-side);
+  border: 1px solid var(--border);
+  padding: 4px 9px;
+  border-radius: 99px;
+  transition: all .14s;
+}
+.net-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+.net-pill .ndot { width: 5px; height: 5px; border-radius: 50%; background: var(--ok); }
+
+.status-pop {
+  position: fixed;
+  top: 52px;
+  right: 408px;
+  width: 270px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  padding: 12px 14px;
+  z-index: 68;
+  display: none;
+  font-size: 11.5px;
+}
+.status-pop.show { display: block; animation: fadeSlide .14s ease; }
+.status-pop-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border-soft); }
+.status-pop-row:last-child { border-bottom: none; }
+
+/* 通道能力层微标签 */
+.cap-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.cap-chip {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+}
+
+/* CopilotKit Shared State 实时感知条 */
+.shared-state-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: var(--bg-side);
+  border: 1px solid var(--border);
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+.shared-state-bar .ss-txt { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shared-state-bar .ss-toggle {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  border: 1px solid var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok);
+  flex: 0 0 auto;
+}
+.shared-state-bar .ss-toggle.off {
+  border-color: var(--border);
+  background: var(--bg-canvas);
+  color: var(--ink-3);
+}
+
+/* 通道列表底部：全部 · 字母索引 / 筛选器兜底 */
+.all-fallback-bar {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border);
+}
+.az-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 4px 6px 6px;
+}
+.az-btn {
+  font-size: 9.5px;
+  padding: 2px 5.5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+  color: var(--ink-2);
+}
+.az-btn:hover, .az-btn.on { background: var(--primary); color: var(--bg-canvas); border-color: var(--primary); }
+
+/* 点任意块 → 非窗口化细节视图抽屉（08 §五） */
+.detail-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 340px;
+  max-width: 85%;
+  background: var(--bg-canvas);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -12px 0 32px rgba(26,25,23,.08);
+  transform: translateX(100%);
+  transition: transform .2s cubic-bezier(.22,1,.36,1);
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+}
+.detail-drawer.show { transform: translateX(0); }
+.detail-head {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-side);
+}
+.detail-body { padding: 16px; overflow-y: auto; flex: 1; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+.kpi.clickable, .wb-card.clickable, .task-title-link { cursor: pointer; transition: background .12s, border-color .12s; }
+.kpi.clickable:hover { background: var(--bg-side); border-radius: 8px; }
+.task-title-link:hover { color: var(--accent); text-decoration: underline; }
+
+/* 添加通道三路线切换 */
+.route-tabs.three { grid-template-columns: repeat(3, 1fr); }
+.vision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+.vision-item {
+  background: var(--bg-side);
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 10.5px;
+}
+.vision-item b { display: block; color: var(--ink); font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ====================================================================
+       ① 左侧图标轨 (参考 workbench-nav-prototype.html)
+       ==================================================================== -->
+  <nav class="rail" id="rail" aria-label="空间导航轨"></nav>
+
+  <!-- ====================================================================
+       ①-B 左侧可折叠导航栏 (对象分组 + ★功能收藏夹，可收起为纯图标轨)
+       ==================================================================== -->
+  <aside class="side" id="leftSide" aria-label="空间侧边栏">
+    <div class="side-inner">
+      <div class="side-head">
+        <div class="space-row">
+          <div class="space-title-wrap">
+            <h2 id="spaceTitle">知识库</h2>
+            <span class="cnt" id="spaceCount">0 项</span>
+          </div>
+          <button class="icon-btn" id="btnCollapseLeft" title="收起侧栏为图标条">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+        </div>
+        <button class="search-trigger" id="sideSearchBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+          <span>搜索通道 · 命令 · 对象</span>
+          <kbd>⌘K</kbd>
+        </button>
+      </div>
+      <div class="side-body" id="sideBody"></div>
+      <div class="side-foot">
+        <button class="foot-btn" id="openAllBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span>全部对象与插件</span>
+          <span class="n" id="allTotalCount">0</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====================================================================
+       ② 中间：主生产区 · 人为主体 (插件内容面 + 临时对照分屏)
+       ==================================================================== -->
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">
+        <span id="crumbSpace">知识库</span>
+        <span>/</span>
+        <b id="crumbObj">新生杯 · 计划书复盘</b>
+        <span class="plugin-chip" id="pluginChip">块级文档插件</span>
+      </div>
+      <div class="top-right">
+        <button class="status-pill" id="aiPresencePill" title="查看 AI 在场状态 / 切换当前通道">
+          <span class="pulse-dot"></span>
+          <span id="aiPresenceText">AI 在场 · 云昔待命</span>
+        </button>
+        <button class="net-pill" id="netAuthPill" title="网络与通道鉴权状态（原底部栏状态收敛至此）">
+          <span class="ndot"></span>
+          <span>在线 · 已鉴权</span>
+        </button>
+        <button class="top-btn" id="btnSplit" title="唤出/关闭临时对照分屏（非常驻）">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>
+          <span>对照分屏</span>
+        </button>
+        <button class="top-btn" id="btnFocus" title="双收两侧栏进入纯专注模式">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg>
+          <span id="focusLabel">纯专注</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace-area" id="workspaceArea">
+      <section class="primary-surface" id="primarySurface"></section>
+
+      <!-- 点任意块 → 细节视图（非多窗口，08 §五） -->
+      <aside class="detail-drawer" id="detailDrawer" aria-label="块细节视图">
+        <div class="detail-head">
+          <b id="detailTitle">细节视图</b>
+          <button class="icon-btn" id="btnCloseDetail" title="关闭细节视图">✕</button>
+        </div>
+        <div class="detail-body" id="detailBody"></div>
+      </aside>
+
+      <!-- 临时对照分屏（IDE Split 范式，默认收起） -->
+      <aside class="split-surface" id="splitSurface" aria-label="临时对照分屏">
+        <div class="split-head">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span>临时对照</span>
+            <select id="splitSelect">
+              <option value="v2spec">08 · 前端草案 v2 拍板记</option>
+              <option value="proto">标准通道 · 消息连接器协议 v0</option>
+              <option value="org5">侧栏组织学 · 五条纪律</option>
+            </select>
+          </div>
+          <button class="icon-btn" id="btnCloseSplit" title="退出临时对照分屏">✕</button>
+        </div>
+        <div class="split-body" id="splitBody"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ====================================================================
+       ③ 右侧：副屏 AI 聊天框 · 唯一核心容器 (整体可收起为图标条 + 通道列表可收起)
+       ==================================================================== -->
+  <aside class="right-pane" id="rightPane" aria-label="AI 聊天框与标准通道">
+    <div class="resizer" id="rightResizer" title="拖拽调整副屏宽度"></div>
+
+    <!-- 展开态 -->
+    <div class="right-full">
+      <div class="chat-topbar">
+        <div class="chat-tabs">
+          <button class="ctab on" data-rtab="msg">消息</button>
+          <button class="ctab" data-rtab="prop">提案 <span class="tbdg" id="propBadge">2</span></button>
+          <button class="ctab" data-rtab="asset">资产 <span class="tbdg soft" id="assetBadge">4</span></button>
+        </div>
+        <button class="icon-btn" id="btnCollapseRight" title="收起副屏为头像图标条">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- 待签字常驻微横幅 (不占主区，紧急签字不漏单) -->
+      <div class="pending-banner" id="pendingBanner">
+        <span>●</span>
+        <span id="pendingBannerText">2 条待签字提案</span>
+        <span class="go">去签字 →</span>
+      </div>
+
+      <!-- 页1：消息流 + 标准通道列表 -->
+      <div class="chat-page show" id="rpage-msg">
+        <div class="ch-header" id="chHeader"></div>
+
+        <div class="ch-bar" id="chBar">
+          <button class="ch-bar-toggle" id="btnToggleChList">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            <span id="chBarLabel">通道列表 · 96 通道</span>
+          </button>
+          <button class="icon-btn" id="btnToggleChFilter" title="在通道列表内筛选" style="width:22px;height:22px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+          </button>
+          <button class="ch-bar-add" id="btnOpenAddCh">＋ 添加通道</button>
+        </div>
+
+        <div class="ch-list" id="chList"></div>
+
+        <div class="flow" id="flow"></div>
+
+        <div class="composer-wrap">
+          <div class="comp-popup" id="compPopup"></div>
+          <!-- CopilotKit Shared State 实时上下文感知条 -->
+          <div class="shared-state-bar" id="sharedStateBar">
+            <span>◉</span>
+            <span class="ss-txt" id="sharedStateText">Shared State：已感知《新生杯 · 计划书复盘》焦点</span>
+            <button class="ss-toggle" id="btnToggleShared" title="控制是否向外部通道透传主区光标与选区">透传开</button>
+          </div>
+          <div class="directive-pills" id="directivePills">
+            <button class="dpill" data-ins="/目标 " data-cap="tool_call">/目标</button>
+            <button class="dpill" data-ins="/纠正 " data-cap="text">/纠正</button>
+            <button class="dpill" data-ins="/落笔 " data-cap="cursor_drop">/落笔主区</button>
+            <button class="dpill" data-ins="/收回 " data-cap="tool_call">/收回上步</button>
+            <button class="dpill" data-ins="@" data-cap="text">@通道</button>
+          </div>
+          <div class="comp-box">
+            <textarea id="compInput" rows="1" placeholder="给云昔下指令或讨论…（输入 @ 提通道，/ 唤命令，Enter 发送）"></textarea>
+            <button class="send-btn" id="sendBtn" title="发送 (Enter)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div class="comp-foot">
+            <span>指令与干预 · 本地与外部 AI 同等待遇</span>
+            <span id="memPathHint">data/memory/yunxi.jsonl</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 页2：提案 (待签字状态机) -->
+      <div class="chat-page" id="rpage-prop">
+        <div class="filter-bar" id="propFilters">
+          <button class="fpill on" data-pf="all">全部</button>
+          <button class="fpill" data-pf="pending">待签字</button>
+          <button class="fpill" data-pf="signed">已签字</button>
+          <button class="fpill" data-pf="queued">排队中</button>
+        </div>
+        <div class="panel-scroll" id="propList"></div>
+      </div>
+
+      <!-- 页3：资产 (文件层可携带沉淀) -->
+      <div class="chat-page" id="rpage-asset">
+        <div class="panel-scroll" id="assetList"></div>
+      </div>
+    </div>
+
+    <!-- 收起态：54px 头像条 (v2.2：AI 退到边缘，未读徽标与签字信号不丢) -->
+    <div class="right-mini" id="rightMini"></div>
+  </aside>
+</div>
+
+<!-- ====================================================================
+     5. OVERLAYS & MODALS
+     ==================================================================== -->
+<div class="scrim" id="scrim"></div>
+
+<!-- ⌘K 统一命令总线 (通道 + 功能 + 对象混排，支持直接收藏 ★ 到侧边栏) -->
+<div class="modal cmdk" id="cmdkModal" role="dialog" aria-label="命令总线">
+  <div class="cmdk-in">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+    <input id="cmdkInput" placeholder="搜索通道、功能命令或对象… 点右侧 ★ 可置顶到左侧收藏夹" autocomplete="off">
+    <kbd>ESC</kbd>
+  </div>
+  <div class="cmdk-list" id="cmdkList"></div>
+  <div class="cmdk-foot">
+    <span><b>↑↓</b> 选择</span>
+    <span><b>↵</b> 执行/切换</span>
+    <span><b>★</b> 收藏功能到侧栏</span>
+    <span style="margin-left:auto" id="cmdkStats"></span>
+  </div>
+</div>
+
+<!-- 添加外部 AI 通道弹窗 (标准通道协议 v0 · A/B 路线) -->
+<div class="modal addch-modal" id="addChModal" role="dialog" aria-label="添加外部 AI 通道">
+  <div class="modal-head">
+    <h3>添加外部 AI 标准通道（协议 v0）</h3>
+    <button class="icon-btn" data-close-modal>✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="route-tabs three">
+      <button class="route-card on" data-route="A">
+        <b>A 路线 · Provider 聚合</b>
+        <span>one-api / LobeChat 范式，接模型能力</span>
+      </button>
+      <button class="route-card" data-route="B">
+        <b>B 路线 · MCP / A2A</b>
+        <span>接入具备身份的外部 Agent 邻居</span>
+      </button>
+      <button class="route-card" data-route="C">
+        <b>C 路线 · 离线安全导入</b>
+        <span>官方导出 JSON/MD 离线入库（非逆向镜像）</span>
+      </button>
+    </div>
+    <div class="field">
+      <label>通道显示名</label>
+      <input id="newChName" placeholder="例如：DeepSeek R1 · 外部 或 ChatGPT 历史导入">
+    </div>
+    <div class="field" id="routeAFields">
+      <label>Provider 网关与模型</label>
+      <select id="newChProvider">
+        <option value="OpenAI Compatible · one-api">OpenAI Compatible (one-api / new-api)</option>
+        <option value="Anthropic Messages API">Anthropic Messages API</option>
+        <option value="Google Gemini API">Google Gemini API</option>
+        <option value="DeepSeek API">DeepSeek API</option>
+      </select>
+    </div>
+    <div class="field" id="routeBFields" style="display:none">
+      <label>协议接入端点（MCP / A2A / AG-UI）</label>
+      <input id="newChEndpoint" placeholder="例如：a2a://agent.local/research 或 mcp://stdio/github">
+    </div>
+    <div class="field" id="routeCFields" style="display:none">
+      <label>选择官方导出文件（ChatGPT / Claude 官方导出 JSON 或 Markdown）</label>
+      <input type="file" id="offlineImportFile" accept=".json,.md,.txt">
+      <div style="font-size:11px;color:var(--ink-3);margin-top:5px;">不选文件时点击确认将自动载入一份「官方导出离线历史示例」，写入 <code>data/memory/</code>。</div>
+    </div>
+    <div class="field" id="routeClassField">
+      <label>通道类型（自动归类，无需手动建组）</label>
+      <select id="newChClass">
+        <option value="active">常驻对话型（进入活跃区，按时间序维护）</option>
+        <option value="temp">临时会话型（用完自动归档，支持手动保留）</option>
+        <option value="broadcast">订阅 / 广播型（默认折叠收纳，有未读才浮出）</option>
+      </select>
+    </div>
+    <div class="route-c-warn">
+      <b>安全边界（07 §4.2 C 路线声明）：</b>严禁逆向官方网页账号接口进行实时镜像（违反平台 ToS 且有封号风险）；仅允许「官方导出 → 离线导入」这一安全姿势将历史迁入文件层记忆。
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn-ghost" data-close-modal>取消</button>
+    <button class="btn-dark" id="btnConfirmAddCh">注册为标准通道</button>
+  </div>
+</div>
+
+<!-- 全部对象与插件视图 (参考 workbench-nav-prototype.html) -->
+<div class="modal all-modal" id="allModal" role="dialog" aria-label="全部对象与插件">
+  <div class="modal-head">
+    <div style="display:flex;align-items:baseline;gap:10px;">
+      <h3>全部对象与插件</h3>
+      <span style="font-size:11.5px;color:var(--ink-3)" id="allModalSub">跨空间统一索引</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <input id="allFilterInput" placeholder="筛选名称或用途…" style="border:1px solid var(--border-strong);border-radius:8px;padding:6px 10px;font-size:12px;background:var(--bg-input);outline:none;width:200px;">
+      <button class="icon-btn" data-close-modal>✕</button>
+    </div>
+  </div>
+  <div class="modal-body" id="allModalBody"></div>
+</div>
+
+<!-- 布局即数据 & 标准通道协议 v0 检查器 -->
+<div class="modal spec-modal" id="specModal" role="dialog" aria-label="布局数据与协议检查器">
+  <div class="modal-head">
+    <h3>布局即数据（Layout as Data）· 标准通道协议 v0</h3>
+    <button class="icon-btn" data-close-modal>✕</button>
+  </div>
+  <div class="modal-body">
+    <div style="font-size:12px;color:var(--ink-2)">当前界面状态实时序列化并持久化至本地存储——体现「平台管空间、插件管内容、布局是数据」原则：</div>
+    <pre class="json-box" id="layoutJsonBox"></pre>
+    <h4 style="font-size:13px;margin-top:4px;">标准通道 · 消息连接器协议 v0（五层）</h4>
+    <table class="proto-tbl">
+      <tr><th>层</th><th>规范内容</th></tr>
+      <tr><td><b>身份层</b></td><td><code>channel_id</code> + 类型（<code>local</code> / <code>provider</code> / <code>a2a</code> / <code>group</code>）+ 头像与显示名</td></tr>
+      <tr><td><b>消息层</b></td><td>统一信封 <code>{from, ts, kind: text|card|tool_call|stream, payload}</code>；卡片支持 AG-UI 组件渲染</td></tr>
+      <tr><td><b>接入层</b></td><td>A 路线：Provider API 聚合（接能力）；B 路线：MCP / A2A / AG-UI（接身份）；C 路线默认不做</td></tr>
+      <tr><td><b>能力层</b></td><td>通道声明能力清单，前端按能力动态渲染（Component as Tool）</td></tr>
+      <tr><td><b>会话层</b></td><td>消息历史持久化至文件层记忆 <code>data/memory/</code>，本地 AI 与外部 AI 同等待遇</td></tr>
+    </table>
+  </div>
+  <div class="modal-foot">
+    <button class="btn-ghost" id="btnResetLayout">恢复默认布局</button>
+    <button class="btn-dark" data-close-modal>关闭</button>
+  </div>
+</div>
+
+<!-- Peek 上下文浮层 (Arc 范式：hover 即出、用完即走) -->
+<div class="peek-pop" id="peekPop"></div>
+
+<!-- 网络与鉴权极简胶囊浮层 (07 §三.1) -->
+<div class="status-pop" id="statusPop">
+  <div style="font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;">
+    <span>系统与通道健康状态</span>
+    <span style="color:var(--ok)">● 正常</span>
+  </div>
+  <div class="status-pop-row"><span>本地主脑（云昔）</span><b style="color:var(--ok)">在线 · 12ms</b></div>
+  <div class="status-pop-row"><span>A 路线网关（one-api）</span><b style="color:var(--ok)">已鉴权 · 3 通道</b></div>
+  <div class="status-pop-row"><span>B 路线协议（MCP/A2A）</span><b style="color:var(--ok)">已握手 · 3 邻居</b></div>
+  <div class="status-pop-row"><span>文件层记忆（data/memory）</span><b>本地持久化正常</b></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ==========================================================================
+     1. SVG ICON SET (1.6px stroke, 融合 workbench-nav-prototype 精致线条)
+     ========================================================================== */
+  const ICONS = {
+    book: '<path d="M5 4.6h10.5A3.5 3.5 0 0 1 19 8.1v11.3H8.5A3.5 3.5 0 0 1 5 16z"/><path d="M8.5 19.4A3.5 3.5 0 0 1 12 15.9h7"/>',
+    net: '<circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M10 10.5 6.6 7.5M14 10.5l3.4-3M10 13.5l-3.4 3M14 13.5l3.4 3"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+    folder: '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2.2h6A2.5 2.5 0 0 1 20.5 9.7v7.8A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/>',
+    archive: '<rect x="3" y="4" width="18" height="4.5" rx="1.5"/><path d="M5 8.5v9.5A2 2 0 0 0 7 20h10a2 2 0 0 0 2-2V8.5M10 13h4"/>',
+    doc: '<path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5M9 13h6M9 17h4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    film: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5M16 9h5M3 15h5M16 15h5"/>',
+    wallet: '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10.5h18M16.5 15h1.5"/>',
+    dumbbell: '<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
+    layers: '<path d="m12 3 8.5 4.5L12 12 3.5 7.5 12 3z"/><path d="m4 12 8 4.3 8-4.3M4 16.5 12 21l8-4.5"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
+    code: '<path d="m9 8-4 4 4 4M15 8l4 4-4 4"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    sidebar: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/>',
+    pen: '<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h8"/><circle cx="4.2" cy="6" r="1.1"/><circle cx="4.2" cy="12" r="1.1"/><circle cx="4.2" cy="18" r="1.1"/>',
+    box: '<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    split: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>',
+    sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+    pin: '<path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>'
+  };
+  function svg(name, size=16, sw=1.65){
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||ICONS.grid}</svg>`;
+  }
+
+  /* ==========================================================================
+     2. CORE DATA · 空间对象、标准通道、提案、资产、Peek 词条
+     ========================================================================== */
+  const SPACES = [
+    {
+      id: 'kb', name: '知识库', icon: 'book',
+      groups: [
+        { name: '近期焦点', items: ['doc-fupan', 'doc-v2', 'doc-channel'] },
+        { name: '方法与笔记', items: ['doc-org5', 'doc-notes'] }
+      ]
+    },
+    {
+      id: 'net', name: '领域网', icon: 'net',
+      groups: [
+        { name: '拓扑视图', items: ['net-map'] },
+        { name: '节点档案', items: ['net-local', 'net-external'] }
+      ]
+    },
+    {
+      id: 'tools', name: '工具箱', icon: 'grid',
+      groups: [
+        { name: '学习常用', items: ['tool-read', 'tool-pomo', 'tool-papers'] },
+        { name: '创作与生活', items: ['tool-script', 'tool-ledger', 'tool-workout'] }
+      ]
+    },
+    {
+      id: 'proj', name: '项目空间', icon: 'folder',
+      groups: [
+        { name: 'Alongside 重构', items: ['proj-sprint', 'proj-contracts'] }
+      ]
+    },
+    {
+      id: 'arch', name: '档案柜', icon: 'archive',
+      groups: [
+        { name: '文件层记忆', items: ['arch-memory', 'arch-temp'] }
+      ]
+    }
+  ];
+
+  const OBJECTS = {
+    'doc-fupan': {
+      space:'kb', kind:'doc', plugin:'块级文档插件', icon:'doc', name:'新生杯 · 计划书复盘', desc:'今日核心焦点文档，支持 Cursor 式 AI 光标落笔与 Peek 浮层',
+      tags:['焦点文档','v2.2 验证','可编辑'],
+      blocks:[
+        { type:'p', text:'本次复盘将「以人为根、AI 伴随」的前端原则落到实际生产场景：主生产区只服务于专注编辑与结构化思考，所有 AI 协同、工具调用与外部模型对话均收敛到右侧单一容器。' },
+        { type:'h2', text:'一、为什么废除多窗口与静态分屏堆叠' },
+        { type:'p', html:'当功能数量从十几个增长到上百个时，静态侧栏树和常驻分屏面板会触发不可逆的屏幕碎裂。借助 <span class="peek-ref" data-peek="org5">侧栏组织学五条纪律</span>，默认可见注意力预算被锁定在 ≤15 行，其余对象自动折叠收纳。' },
+        { type:'h2', text:'二、外部 AI 接入与落笔协同' },
+        { type:'p', html:'通过 <span class="peek-ref" data-peek="proto">标准通道协议 v0</span>，GPT、Claude、Gemini 与本地云昔进入同一条消息总线，在 <span class="peek-ref" data-peek="domain">领域网图谱</span> 中作为平等邻居存在。讨论留在副屏聊天框，最终产出直接落在主区光标处。' }
+      ],
+      aiDraft: {
+        from:'云昔 · 本地',
+        status:'pending',
+        text:'【AI 建议落笔 · 复盘行动项】1）彻底移除旧版底部 Dock 及 Dock.test.tsx 假红断言；2）将外部 AI 通道配置收进通道列表「＋添加通道」直达入口；3）以「待签字微横幅 + 提案分页」双落位保障审批不漏单。'
+      }
+    },
+    'doc-v2': {
+      space:'kb', kind:'doc', plugin:'块级文档插件', icon:'doc', name:'08 · 前端草案 v2 拍板记', desc:'2026-11-24 拍板共识：三块布局、副屏唯一核心、容器全部可收起',
+      tags:['正式共识','重构/08'],
+      blocks:[
+        { type:'p', text:'三块布局永远不变：极简导航 + 主生产区（人为主体）+ AI 聊天框（副屏唯一核心容器）。' },
+        { type:'h2', text:'三条核心原则' },
+        { type:'p', text:'1. 副屏是单一容器，不是面板堆叠地：功能以消息卡片送达、用完即走，布局零膨胀。' },
+        { type:'p', text:'2. 侧栏装对象，不装功能：左侧图标轨切空间、侧栏装当前空间的对象（并允许用户自选收藏少量高频功能）；右侧通道列表装 AI 邻居与项目群。' },
+        { type:'p', text:'3. 功能住在时间里，不住格子里：⌘K 命令总线 + Peek 上下文浮层 + AI 生成式卡片。' }
+      ]
+    },
+    'doc-channel': {
+      space:'kb', kind:'doc', plugin:'块级文档插件', icon:'layers', name:'标准通道协议 v0 草案', desc:'身份层 / 消息层 / 接入层 / 能力层 / 会话层五层定义',
+      tags:['协议规范','A+B 路线'],
+      blocks:[
+        { type:'p', text:'标准通道将外部大模型 API（A 路线：Provider 聚合）与外部 Agent（B 路线：MCP / A2A / AG-UI）统一映射为 QQ 好友式的消息通道。' },
+        { type:'p', text:'所有通道共享统一消息格式 {from, ts, kind: text|card|tool_call|stream, payload}，并在 data/memory/ 下获得与本地 AI 同等的文件层记忆持久化待遇。' }
+      ]
+    },
+    'doc-org5': {
+      space:'kb', kind:'doc', plugin:'块级文档插件', icon:'list', name:'侧栏组织学五条纪律', desc:'面对几百个通道时的注意力分层与越狱权机制',
+      tags:['交互纪律','v2.1'],
+      blocks:[
+        { type:'p', text:'几百个通道时，完整列表不再是常驻 UI，而是检索目标——此刻真正需要看见的永远不到 15 个。' },
+        { type:'p', text:'纪律：注意力预算固定 ≤15 行；未读徽标是收纳区唯一越狱权；⌘K 搜索为第一公民；通道分三等公民（常驻/广播/临时自动归档）；自动按类型归类，用户只挪不建。' }
+      ]
+    },
+    'doc-notes': {
+      space:'kb', kind:'doc', plugin:'块级文档插件', icon:'pen', name:'随手卡片笔记', desc:'轻量灵感记录与碎片整理',
+      tags:['卡片笔记'],
+      blocks:[
+        { type:'p', text:'灵感：当左右侧栏全部收起（双收纯专注模式）时，主生产区吃满全屏，右侧 54px 图标条依然静静保留未读红点与待签字徽标——注意力让位，但关键信号不丢。' }
+      ]
+    },
+    'net-map': {
+      space:'net', kind:'graph', plugin:'领域网图谱插件', icon:'net', name:'以人为根 · 领域网图谱', desc:'点击任意 AI 或 Agent 节点，直接切入其在副屏的标准通道'
+    },
+    'net-local': {
+      space:'net', kind:'graph', plugin:'领域网图谱插件', icon:'sparkle', name:'本地 AI 集群（云昔）', desc:'本地主脑与文件层记忆挂载关系'
+    },
+    'net-external': {
+      space:'net', kind:'graph', plugin:'领域网图谱插件', icon:'layers', name:'外部连接器拓扑（A+B）', desc:'Provider 网关与 MCP/A2A Agent 邻居一览'
+    },
+    'tool-read': {
+      space:'tools', kind:'tool', plugin:'工具箱插件', icon:'book', name:'阅读打卡', desc:'记录每天读了多少，看到连续天数慢慢变长',
+      kpis:[['32','min','今日阅读'],['126','天','连续打卡'],['4','本','本月读完']],
+      chart:'最近 7 天', unit:'分钟', bars:[34,62,48,80,26,92,58],
+      sideTitle:'在读', sideTag:'3 本', rows:[['人类简史',62],['化工原理',34],['设计中的设计',18]], action:'记录一次阅读'
+    },
+    'tool-pomo': {
+      space:'tools', kind:'tool', plugin:'工具箱插件', icon:'clock', name:'番茄钟', desc:'25 分钟深度专注，自动沉淀至今日复盘',
+      kpis:[['5','个','今日番茄'],['125','min','深度专注'],['94','%','完成率']],
+      chart:'近 7 天专注', unit:'番茄', bars:[45,70,55,88,60,95,72],
+      sideTitle:'今日专注分布', sideTag:'3 主题', rows:[['前端架构优化',75],['计划书复盘',50],['文献精读',35]], action:'开启 25m 专注'
+    },
+    'tool-papers': {
+      space:'tools', kind:'tool', plugin:'工具箱插件', icon:'box', name:'文献库', desc:'PDF 精读、批注与跨 AI 引用上下文',
+      kpis:[['48','篇','已入库'],['6','篇','本周精读'],['14','条','结构化摘录']],
+      chart:'月度阅读量', unit:'篇', bars:[40,52,65,58,76,84,68],
+      sideTitle:'正在精读', sideTag:'3 篇', rows:[['AG-UI Protocol Spec',82],['Agent2Agent Interop',54],['Local-First Software',41]], action:'导入新文献'
+    },
+    'tool-script': {
+      space:'tools', kind:'tool', plugin:'工具箱插件', icon:'film', name:'视频脚本', desc:'分场、旁白、镜头节奏与时长估算',
+      kpis:[['1','条','本周成片'],['3.2','h','剪辑时长'],['6','个','待导出']],
+      chart:'本周创作投入', unit:'小时', bars:[25,58,42,76,50,90,64],
+      sideTitle:'在剪项目', sideTag:'3 条', rows:[['迎新晚会 · 成片',78],['Alongside 演示视频',56],['社团招新宣传片',41]], action:'新建分场脚本'
+    },
+    'tool-ledger': {
+      space:'tools', kind:'tool', plugin:'工具箱插件', icon:'wallet', name:'账本', desc:'收支流水、预算额度与月度分类复盘',
+      kpis:[['¥2,480','','本月支出'],['¥1,520','','剩余预算'],['12','天','连续记账']],
+      chart:'本周每日支出', unit:'元', bars:[38,64,45,32,78,86,40],
+      sideTitle:'本月分类占比', sideTag:'3 主类', rows:[['餐饮饮食',42],['学习资料',26],['交通出行',14]], action:'记一笔账'
+    },
+    'tool-workout': {
+      space:'tools', kind:'tool', plugin:'工具箱插件', icon:'dumbbell', name:'每日锻炼', desc:'组数、时长与体能恢复打卡',
+      kpis:[['28','min','今日锻炼'],['19','天','本月活跃'],['420','kcal','预计消耗']],
+      chart:'本周运动时长', unit:'分钟', bars:[50,0,65,40,75,90,55],
+      sideTitle:'训练计划', sideTag:'3 项', rows:[['核心力量',80],['有氧慢跑',60],['拉伸放松',45]], action:'完成今日打卡'
+    },
+    'proj-sprint': {
+      space:'proj', kind:'project', plugin:'结构化数据视图', icon:'folder', name:'Alongside v2 → v3 纵向切片', desc:'去底栏、容器收起态、标准通道协议冻结与联调任务板'
+    },
+    'proj-contracts': {
+      space:'proj', kind:'project', plugin:'结构化数据视图', icon:'code', name:'凝析冻结契约与灰盒替换', desc:'先冻契约 → 纵向打通 → 横向复制'
+    },
+    'arch-memory': {
+      space:'arch', kind:'archive', plugin:'文件层记忆档案', icon:'archive', name:'data/memory/ 跨 AI 记忆库', desc:'本地 AI 与外部 AI 通道持久化会话文件，跨模型可携带'
+    },
+    'arch-temp': {
+      space:'arch', kind:'archive', plugin:'临时会话归档库', icon:'clock', name:'已归档临时会话（Arc 哲学）', desc:'用完自动归档的临时推演，可随时一键恢复为活跃通道'
+    }
+  };
+
+  const PEEK_DATA = {
+    org5: {
+      title:'侧栏组织学 · 五条纪律',
+      tag:'重构/08 · 4.5',
+      body:'默认视野锁定 ≤15 行（置顶≤7 + 活跃时间序 7±2）；收纳区折叠只露计数；未读徽标是收纳区唯一越狱权；⌘K 与通道切换共用第一入口；自动按类型归类，用户只挪不建。',
+      targetObj:'doc-org5'
+    },
+    proto: {
+      title:'标准通道 · 消息连接器协议 v0',
+      tag:'重构/08 · 四',
+      body:'五层结构：身份层（channel_id+类型）、消息层（统一 JSON 信封+AG-UI 卡片）、接入层（A: Provider 聚合 / B: MCP·A2A·AG-UI）、能力层（Component as Tool）、会话层（data/memory/ 持久化）。',
+      targetObj:'doc-channel'
+    },
+    domain: {
+      title:'以人为根的领域网',
+      tag:'领域网视图',
+      body:'外部 AI 不再是隐藏在设置页里的冰冷 API Key，而是像 QQ 好友一样挂在通道列表与领域网图谱上的平等节点。',
+      targetObj:'net-map'
+    }
+  };
+
+  const SPLIT_DOCS = {
+    v2spec: `<h4>08 · 前端草案 v2（拍板要点）</h4>
+      <ul>
+        <li><b>三块布局永不变</b>：极简导航 + 主生产区（人为主体）+ AI 聊天框（副屏唯一核心）。</li>
+        <li><b>废除底部栏与多窗口桌面隐喻</b>：状态收敛为右上角极简胶囊（● AI 在场）。</li>
+        <li><b>容器全部可收起（v2.2）</b>：左右侧栏收起为图标条，通道列表一键整体收起；双收 = 纯专注模式。</li>
+        <li><b>平台管空间，插件管内容</b>：主生产区按对象类型承载块级文档、领域网图谱、工具仪表盘或结构化看板。</li>
+      </ul>`,
+    proto: `<h4>标准通道 · 消息连接器协议 v0</h4>
+      <pre>{
+  "channel_id": "ch_claude_ext_01",
+  "type": "provider | local | a2a | group",
+  "route": "A: provider_gateway | B: mcp_a2a_agui",
+  "message": {
+    "from": "claude",
+    "ts": "2026-12-03T23:15:00+08:00",
+    "kind": "text | card | tool_call | stream",
+    "payload": { "ui_component": "ag-ui/action-card" }
+  },
+  "memory_path": "data/memory/ch_claude_ext_01.jsonl"
+}</pre>`,
+    org5: `<h4>侧栏组织学 · 五条纪律</h4>
+      <ul>
+        <li><b>1. 注意力预算固定</b>：默认视野 ≤15 行，列表变长 ≠ 界面变长。</li>
+        <li><b>2. 未读徽标是唯一越狱权</b>：收纳区里谁有新消息，谁才浮出显示。</li>
+        <li><b>3. 搜索是第一公民</b>：切通道与 ⌘K 共用同一入口，混排出通道、功能与对象。</li>
+        <li><b>4. 通道三等公民</b>：常驻对话型 / 广播订阅型 / 临时会话型（用完自动归档 + 可手动保留）。</li>
+        <li><b>5. 分组不是用户负担</b>：创建时自带类型，用户只挪不建。</li>
+      </ul>`
+  };
+
+  /* ==========================================================================
+     3. INITIAL STATE & PERSISTENCE (布局即数据 · Layout as Data)
+     ========================================================================== */
+  const DEFAULT_STATE = {
+    theme: 'warm',
+    space: 'kb',
+    activeObj: 'doc-fupan',
+    leftCollapsed: false,
+    rightCollapsed: false,
+    rightWidth: 392,
+    chListCollapsed: false,
+    splitOpen: false,
+    splitDoc: 'v2spec',
+    rightTab: 'msg',
+    propFilter: 'all',
+    activeCh: 'yunxi',
+    sideClosedGroups: {},
+    foldOpen: { a2a: false, ext: false, bc: false },
+    favorites: ['cmd-new-note', 'cmd-split', 'cmd-add-ch', 'cmd-focus'],
+    tasks: [
+      { id:'t1', title:'删除底部任务栏并同步改写 Dock.test.tsx 断言', owner:'比丢', ch:'proj', status:'done', slice:'P0 骨架' },
+      { id:'t2', title:'实现左右侧栏与通道列表容器收起态（v2.2）', owner:'比丢', ch:'proj', status:'done', slice:'P0 骨架' },
+      { id:'t3', title:'冻结标准通道 v0 五层协议与 Provider 抽象层', owner:'凝析', ch:'ningxi', status:'doing', slice:'P1 通道' },
+      { id:'t4', title:'Sight 模块边界保护与超时降级熔断', owner:'汐瑶', ch:'xiyao', status:'doing', slice:'P1 稳定性' },
+      { id:'t5', title:'AG-UI 生成式微组件卡片渲染器接入', owner:'云昔', ch:'yunxi', status:'todo', slice:'P2 交互' }
+    ],
+    proposals: [
+      {
+        id:'p1', status:'pending', who:'云昔', ch:'yunxi', time:'17:44',
+        title:'外部 AI 通道接入路线（A+B 组合）',
+        desc:'A 路线采用 one-api / LobeChat provider 聚合快速接通能力；B 路线通过 MCP/A2A/AG-UI 接入具备身份的 Agent 邻居；C 路线（官方账号会话镜像）因 ToS 风险默认不做。'
+      },
+      {
+        id:'p2', status:'pending', who:'比丢', ch:'proj', time:'今日 18:10',
+        title:'待签字提案双落位机制',
+        desc:'为避免待签字提案被消息流冲走又不霸占主区：在副屏消息页顶部放置单行待签字微横幅，同时保留「提案」分页作为完整审批队列。'
+      },
+      {
+        id:'p3', status:'signed', who:'云昔', ch:'yunxi', time:'17:08',
+        title:'侧栏组织学五条纪律',
+        desc:'置顶（上限 7）+ 活跃（时间序自动）+ 收纳折叠（未读越狱）——默认注意力预算锁定 ≤15 行。'
+      },
+      {
+        id:'p4', status:'queued', who:'汐瑶', ch:'xiyao', time:'排队中',
+        title:'Sight 模块超时熔断与降级策略',
+        desc:'在外部通道无响应超过 8s 时自动切换本地草稿缓存并给出重试/换通道卡片。'
+      }
+    ],
+    assets: [
+      { id:'a1', icon:'doc', name:'前端草案 v2 拍板笔记', desc:'重构/08 · 含 4.5 侧栏组织学与 4.7 收起态', path:'data/memory/spec-v2.md', content:'## 前端草案 v2 核心要点\n- 三块布局永不变：极简导航 + 主生产区 + AI 聊天框\n- 任何容器皆可收起，双收 = 纯专注模式\n- 外部 AI 按标准通道接入，同等待遇' },
+      { id:'a2', icon:'layers', name:'标准通道协议 v0 Schema', desc:'五层：身份 / 消息 / 接入 / 能力 / 会话', path:'data/memory/channel-protocol-v0.json', content:'{\n  "version": "v0",\n  "layers": ["identity", "message", "adapter", "capability", "session"]\n}' },
+      { id:'a3', icon:'net', name:'领域网图谱快照', desc:'以人为根 · 23 节点关系清单', path:'data/memory/domain-net.md', content:'## 领域网快照\n核心：人（主体）→ 本地云昔 / 外部 GPT·Claude·Gemini / A2A 邻居（比丢·汐瑶·凝析）' },
+      { id:'a4', icon:'list', name:'复盘报告 31/31 检查单', desc:'交稿完成度 · 服务栈与测试断言核验', path:'data/memory/review-31.md', content:'## 复盘检查单\n- [x] 底部栏移除\n- [x] 容器收起态\n- [x] ⌘K 统一命令总线' }
+    ],
+    archivedTemp: [
+      { id:'arch-1', name:'临时比价 · 模型网关延迟测试', archivedAt:'昨天 22:14', summary:'对比了 one-api 与直连延迟，结论已沉淀至资产。' },
+      { id:'arch-2', name:'临时头脑风暴 · 迎新视频开场词', archivedAt:'2 天前', summary:'产出 3 版开场白，已写入创作空间脚本。' }
+    ]
+  };
+
+  const DEFAULT_CHANNELS = [
+    {
+      id:'yunxi', name:'云昔 · 本地', avatar:'云', type:'local', proto:'local · 主脑',
+      zone:'pinned', unread:2, lastTs:100, mem:'data/memory/yunxi.jsonl',
+      capabilities:['text','stream','vision','cursor_drop','tool_call','ag_ui','proposal'],
+      sub:'本地 AI 伙伴 · 与外部 AI 同等待遇',
+      msgs:[
+        { kind:'text', from:'云昔', me:false, ts:'23:05', text:'主人，融合版 v3.1 已对照 07/08 全量补齐：右上角已收敛网络/鉴权胶囊，通道声明能力层，支持主区 Shared State 感知与 hover 即出 Peek。' },
+        { kind:'card', cardType:'vision', title:'◉ 它看见的 · 当前视野感知（Shared State）', items:[
+          { k:'当前主区焦点', v:'知识库 / 新生杯 · 计划书复盘' },
+          { k:'通道与协议态', v:'A+B 路线在线 · 2 条待签字' },
+          { k:'主区光标/选区', v:'已开启实时感知（可随时关）' },
+          { k:'记忆持久化', v:'data/memory/yunxi.jsonl' }
+        ]},
+        { kind:'tool_call', id:'tc1', title:'读取上下文 · 新生杯计划书复盘', detail:'已同步主生产区光标位置与 3 条 Peek 引用（耗时 14ms）', reverted:false },
+        { kind:'card', cardType:'proposal', propId:'p1' },
+        { kind:'card', cardType:'insert', title:'✎ AI 建议落笔 · 复盘行动项', body:'已根据 07/08 号草案整理 3 条落地行动项，可直接落笔到主生产区当前文档光标处。', insertText:'【云昔落笔】本次前端融合将左侧栏升级为「图标轨 + 折叠分组 + ★功能收藏夹」，并在右侧引入「待签字微横幅」，解决审批易被消息流冲走的问题。' },
+        { kind:'text', from:'我', me:true, ts:'23:09', text:'不错，右侧收起后还能看到未读和待签字提醒吗？' },
+        { kind:'text', from:'云昔', me:false, ts:'23:10', text:'可以！点右上角 › 收起副屏后，右侧会折叠为 54px 头像条，未读红点与「签」待签字徽标全程可见——注意力让位，但信号不丢。' }
+      ]
+    },
+    {
+      id:'proj', name:'Alongside 项目群', avatar:'项', type:'group', proto:'group · 4 成员',
+      zone:'pinned', unread:3, lastTs:98, mem:'data/memory/group-alongside.jsonl',
+      capabilities:['text','stream','tool_call','proposal'],
+      sub:'成员：比丢 / 汐瑶 / 凝析 / 云昔',
+      msgs:[
+        { kind:'text', from:'比丢', me:false, ts:'22:40', text:'前端骨架已完成三块布局与双收纯专注模式，旧版 Dock.test.tsx 假红断言已一并清理。' },
+        { kind:'text', from:'汐瑶', me:false, ts:'22:48', text:'Sight 模块的超时降级保护已提上排期，外部 Provider 超过 8s 无响应会平滑回落到本地草稿。' },
+        { kind:'text', from:'凝析', me:false, ts:'22:55', text:'三个冻结契约的 Mock 已按标准通道协议 v0 对齐，先纵向打通一条完整链路，再横向复制外部模型。' }
+      ]
+    },
+    {
+      id:'gpt', name:'GPT · 外部', avatar:'G', type:'provider', proto:'A · Provider',
+      zone:'active', unread:0, lastTs:95, mem:'data/memory/ext-gpt.jsonl',
+      capabilities:['text','stream','cursor_drop'],
+      sub:'API 聚合网关接入 · 能力通道',
+      msgs:[
+        { kind:'text', from:'GPT', me:false, ts:'22:15', text:'你好，我通过 A 路线（one-api 聚合网关）以标准通道身份接入。我的消息历史与云昔一样持久化在本地 data/memory/。' },
+        { kind:'text', from:'我', me:true, ts:'22:17', text:'像 QQ 好友一样挂在列表里，随时点开随时续聊。' },
+        { kind:'text', from:'GPT', me:false, ts:'22:18', text:'正是。你可以直接在输入框用 /落笔 让我生成建议插入主区，或通过上方能力层标签查看我声明的能力。' }
+      ]
+    },
+    {
+      id:'claude', name:'Claude · 外部', avatar:'C', type:'provider', proto:'A · Provider + AG-UI',
+      zone:'active', unread:0, lastTs:92, mem:'data/memory/ext-claude.jsonl',
+      capabilities:['text','stream','cursor_drop','ag_ui'],
+      sub:'外部模型通道 · 支持 AG-UI 卡片渲染',
+      msgs:[
+        { kind:'text', from:'Claude', me:false, ts:'21:50', text:'通道已连接。我擅长将长文档评审拆解为可交互的 AG-UI 微组件卡片，你勾选完成后卡片即可收拢，不占任何常驻面板空间。' },
+        { kind:'card', cardType:'agui-check', title:'🧩 AG-UI 生成式核查卡（用完即走）', items:['核对主区无底部任务栏残余','验证收纳区未读徽标越狱机制','测试 ⌘K 直接收藏命令到侧栏'] }
+      ]
+    },
+    {
+      id:'gemini', name:'Gemini · 外部', avatar:'✦', type:'provider', proto:'A · Provider',
+      zone:'active', unread:0, lastTs:88, mem:'data/memory/ext-gemini.jsonl',
+      capabilities:['text','stream','cursor_drop'],
+      sub:'多模态长上下文通道 · 标准接入',
+      msgs:[
+        { kind:'text', from:'Gemini', me:false, ts:'21:20', text:'已挂载标准通道协议 v0。若需要对比 07 与 08 两份架构文档差异，可点击主区顶栏「对照分屏」或在下方直接向我发问。' }
+      ]
+    },
+    {
+      id:'temp-eval', name:'临时推演 · 2h 后归档', avatar:'临', type:'temp', proto:'临时会话 · Arc 哲学',
+      zone:'active', temp:true, exempted:false, unread:0, lastTs:82, mem:'data/memory/temp-eval.jsonl',
+      capabilities:['text','stream'],
+      sub:'临时会话型通道 · 用完自动归档（可点右侧保留豁免）',
+      msgs:[
+        { kind:'text', from:'系统', me:false, ts:'22:00', text:'这是一条「临时会话型」通道，闲置 2 小时后将自动归档至「档案柜 → 已归档临时会话」，保持活跃区清爽。如需长期保留，请点击右上角「保留会话」。' }
+      ]
+    },
+    // 收纳区：领域网 A2A 邻居 (23)
+    {
+      id:'bidiu', name:'比丢 · 前端骨架', avatar:'比', type:'a2a', proto:'B · A2A 邻居',
+      zone:'fold', foldGroup:'a2a', unread:0, lastTs:70, mem:'data/memory/a2a-bidiu.jsonl',
+      capabilities:['text','tool_call','ag_ui','proposal'],
+      sub:'领域网 A2A 邻居 · 负责 UI 骨架与断言测试',
+      msgs:[
+        { kind:'text', from:'比丢', me:false, ts:'20:30', text:'收到 v2.2 收起态规范，网格过渡与拖拽改宽已合并进主干。' }
+      ]
+    },
+    {
+      id:'xiyao', name:'汐瑶 · 稳定性', avatar:'汐', type:'a2a', proto:'B · A2A 邻居',
+      zone:'fold', foldGroup:'a2a', unread:0, lastTs:68, mem:'data/memory/a2a-xiyao.jsonl',
+      capabilities:['text','tool_call','proposal'],
+      sub:'领域网 A2A 邻居 · 负责熔断降级与边界保护',
+      msgs:[
+        { kind:'text', from:'汐瑶', me:false, ts:'19:45', text:'已补充网络断连时的本地草稿保护策略，等待你签字后排期。' }
+      ]
+    },
+    {
+      id:'ningxi', name:'凝析 · 协议契约', avatar:'凝', type:'a2a', proto:'B · MCP/A2A',
+      zone:'fold', foldGroup:'a2a', unread:0, lastTs:66, mem:'data/memory/a2a-ningxi.jsonl',
+      capabilities:['text','tool_call','mcp'],
+      sub:'领域网 A2A 邻居 · 负责协议层与灰盒替换',
+      msgs:[
+        { kind:'text', from:'凝析', me:false, ts:'19:10', text:'标准通道 v0 的 TypeScript 接口定义已冻结，下一步开始真实 Provider 纵向打通。' }
+      ]
+    },
+    // 收纳区：外部 AI Provider (12)
+    {
+      id:'deepseek', name:'DeepSeek · 推理通道', avatar:'D', type:'provider', proto:'A · Provider',
+      zone:'fold', foldGroup:'ext', unread:0, lastTs:60, mem:'data/memory/ext-deepseek.jsonl',
+      capabilities:['text','stream'],
+      sub:'折叠收纳于「外部 AI · provider」分组',
+      msgs:[
+        { kind:'text', from:'DeepSeek', me:false, ts:'昨天', text:'推理通道待命。随时通过 ⌘K 搜索我的名字召唤我，无需常驻占用你的侧栏注意力。' }
+      ]
+    },
+    // 收纳区：订阅 / 广播 (56) — 演示「未读徽标是唯一越狱权」
+    {
+      id:'radar', name:'GitHub 前沿雷达 · 订阅', avatar:'雷', type:'a2a', proto:'广播订阅 · 折叠收信',
+      zone:'fold', foldGroup:'bc', unread:1, lastTs:97, mem:'data/memory/bc-radar.jsonl',
+      capabilities:['text'],
+      sub:'纯推送型订阅通道 · 有未读时才从收纳区浮出',
+      msgs:[
+        { kind:'text', from:'GitHub Radar', me:false, ts:'23:02', text:'【未读越狱示例】本通道隶属「订阅/广播（56）」折叠区。因为收到一条新推送，我才临时浮出到可见视野；你点开已读后，我会自动安静退回收纳区。' },
+        { kind:'card', cardType:'info', title:'📡 今日前沿摘要', body:'CopilotKit AG-UI v1.2 新增流式微组件状态同步；MCP 协议新增本地权限声明字段。' }
+      ]
+    }
+  ];
+
+  // 合并本地持久化状态（体现「布局是数据」）
+  function loadState(){
+    try {
+      const saved = JSON.parse(localStorage.getItem('alongside_v31_state') || 'null');
+      if (saved && typeof saved === 'object') {
+        return Object.assign({}, DEFAULT_STATE, saved);
+      }
+    } catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+  function loadChannels(){
+    try {
+      const saved = JSON.parse(localStorage.getItem('alongside_v31_channels') || 'null');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+  }
+
+  let state = loadState();
+  let channels = loadChannels();
+
+  function saveAll(){
+    try {
+      localStorage.setItem('alongside_v31_state', JSON.stringify(state));
+      localStorage.setItem('alongside_v31_channels', JSON.stringify(channels));
+    } catch(e){}
+  }
+
+  /* ==========================================================================
+     4. COMMAND REGISTRY (⌘K 命令总线 & 可收藏功能)
+     ========================================================================== */
+  const COMMANDS = [
+    { id:'cmd-new-note', name:'新建卡片笔记', desc:'在知识库创建一张新的可编辑卡片', icon:'pen', run: createNewNote },
+    { id:'cmd-split', name:'唤出 / 关闭对照分屏', desc:'IDE 式临时对照视图，用完即走', icon:'split', run: toggleSplit },
+    { id:'cmd-add-ch', name:'添加外部 AI 通道', desc:'通过 A/B 路线接入外部模型或 Agent', icon:'plus', run: () => openModal('addChModal') },
+    { id:'cmd-focus', name:'切换纯专注模式（双收）', desc:'同时收起左右侧栏，主生产区吃满全屏', icon:'sidebar', run: toggleFocusMode },
+    { id:'cmd-toggle-chlist', name:'收起 / 展开通道列表', desc:'让消息流吃满副屏高度', icon:'list', run: toggleChList },
+    { id:'cmd-theme', name:'切换界面主题（温润/极简/深色）', desc:'切换视觉配色方案', icon:'sun', run: cycleTheme },
+    { id:'cmd-spec', name:'查看布局数据与通道协议 v0', desc:'实时检查「布局即数据」JSON 状态', icon:'code', run: openSpecModal },
+    { id:'cmd-prop', name:'查看待签字提案队列', desc:'跳转到副屏提案分页处理审批', icon:'sparkle', run: () => { setRightCollapsed(false); setRightTab('prop'); } },
+    { id:'cmd-all', name:'打开全部对象与插件索引', desc:'按空间网格浏览全部能力', icon:'grid', run: openAllModal }
+  ];
+
+  /* ==========================================================================
+     5. UTILITY HELPERS
+     ========================================================================== */
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  let toastTimer = null;
+  function showToast(msg){
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+  function nowHM(){
+    const d = new Date();
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+  function escHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ==========================================================================
+     6. RENDER: RAIL & LEFT SIDEBAR
+     ========================================================================== */
+  function renderRail(){
+    const rail = $('#rail');
+    let html = `<button class="brand" id="brandHome" title="Alongside · 以人为根">A</button>`;
+    SPACES.forEach(sp => {
+      const on = state.space === sp.id;
+      html += `<button class="rbtn ${on?'on':''}" data-space="${sp.id}">
+        ${svg(sp.icon, 18)}
+        ${sp.id === 'net' ? '<i class="dot"></i>' : ''}
+        <span class="tip">${sp.name}</span>
+      </button>`;
+    });
+    html += `<div class="rail-spacer"></div>
+      <div class="rail-sep"></div>
+      <button class="rbtn" id="railSearch" title="搜索与命令总线">${svg('search', 17)}<span class="tip">命令总线 ⌘K</span></button>
+      <button class="rbtn" id="railTheme" title="切换主题">${svg('sun', 17)}<span class="tip">主题：${themeLabel()}</span></button>
+      <button class="rbtn" id="railSpec" title="布局即数据">${svg('code', 17)}<span class="tip">布局数据 & 协议 v0</span></button>
+      <button class="rbtn ${state.leftCollapsed?'':'on'}" id="railToggleLeft" title="展开/收起左侧栏">${svg('sidebar', 17)}<span class="tip">${state.leftCollapsed?'展开侧栏':'收起侧栏'}</span></button>`;
+    rail.innerHTML = html;
+
+    rail.querySelectorAll('[data-space]').forEach(b => {
+      b.onclick = () => {
+        const spId = b.dataset.space;
+        if (state.leftCollapsed) setLeftCollapsed(false);
+        switchSpace(spId);
+      };
+    });
+    $('#brandHome').onclick = () => { switchSpace('kb'); openObject('doc-fupan'); };
+    $('#railSearch').onclick = () => openCmdk('');
+    $('#railTheme').onclick = cycleTheme;
+    $('#railSpec').onclick = openSpecModal;
+    $('#railToggleLeft').onclick = () => setLeftCollapsed(!state.leftCollapsed);
+  }
+
+  function themeLabel(){
+    return state.theme === 'warm' ? '温润纸韵' : state.theme === 'mono' ? '极简冷灰' : '夜幕专注';
+  }
+
+  function renderSide(){
+    const sp = SPACES.find(s => s.id === state.space) || SPACES[0];
+    const totalInSpace = sp.groups.reduce((a,g) => a + g.items.length, 0);
+    $('#spaceTitle').textContent = sp.name;
+    $('#spaceCount').textContent = `${totalInSpace} 项对象`;
+    $('#allTotalCount').textContent = Object.keys(OBJECTS).length;
+
+    let html = '';
+
+    // ★ 收藏夹 · 功能置顶（自选，融合 08b）
+    const favClosed = !!state.sideClosedGroups['__fav__'];
+    html += `<div class="sgroup ${favClosed?'closed':''}">
+      <button class="sgroup-head" data-gkey="__fav__">
+        ${svg('chevron', 11, 2)}
+        <span>★ 收藏夹 · 置顶功能</span>
+        <span class="gcnt">${state.favorites.length}</span>
+      </button>
+      <div class="sgroup-items">`;
+    state.favorites.forEach(cid => {
+      const c = COMMANDS.find(x => x.id === cid);
+      if (!c) return;
+      html += `<div class="sitem" data-run-cmd="${c.id}" role="button" tabindex="0">
+        <span class="star-ic">★</span>
+        <span class="lbl">${c.name}</span>
+        <button class="unpin" data-unfav="${c.id}" title="取消收藏">✕</button>
+      </div>`;
+    });
+    html += `<button class="fav-add-btn" id="btnAddFav">＋ 从 ⌘K 收藏喜爱的功能…</button>
+      </div></div>`;
+
+    // 当前空间对象分组（遵循 Arc / workbench-nav-prototype 装对象不装功能）
+    sp.groups.forEach((g, idx) => {
+      const gkey = `${sp.id}:${idx}`;
+      const closed = !!state.sideClosedGroups[gkey];
+      html += `<div class="sgroup ${closed?'closed':''}">
+        <button class="sgroup-head" data-gkey="${gkey}">
+          ${svg('chevron', 11, 2)}
+          <span>${g.name}</span>
+          <span class="gcnt">${g.items.length}</span>
+        </button>
+        <div class="sgroup-items">`;
+      g.items.forEach(oid => {
+        const obj = OBJECTS[oid];
+        if (!obj) return;
+        const on = state.activeObj === oid;
+        html += `<button class="sitem ${on?'on':''}" data-obj="${oid}">
+          ${svg(obj.icon, 15)}
+          <span class="lbl">${escHtml(obj.name)}</span>
+          ${on ? '<span class="meta">当前</span>' : ''}
+        </button>`;
+      });
+      html += `</div></div>`;
+    });
+
+    $('#sideBody').innerHTML = html;
+
+    $$('#sideBody [data-gkey]').forEach(b => {
+      b.onclick = () => {
+        const k = b.dataset.gkey;
+        state.sideClosedGroups[k] = !state.sideClosedGroups[k];
+        saveAll();
+        renderSide();
+      };
+    });
+    $$('#sideBody [data-obj]').forEach(b => {
+      b.onclick = () => openObject(b.dataset.obj);
+    });
+    $$('#sideBody [data-run-cmd]').forEach(el => {
+      el.onclick = e => {
+        if (e.target.closest('[data-unfav]')) return;
+        const cmd = COMMANDS.find(c => c.id === el.dataset.runCmd);
+        if (cmd) cmd.run();
+      };
+    });
+    $$('#sideBody [data-unfav]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        toggleFavorite(btn.dataset.unfav);
+      };
+    });
+    const addFav = $('#btnAddFav');
+    if (addFav) addFav.onclick = () => openCmdk('');
+  }
+
+  /* ==========================================================================
+     7. RENDER: MAIN PRODUCTION SURFACE (插件驱动内容面)
+     ========================================================================== */
+  function renderMain(){
+    const obj = OBJECTS[state.activeObj] || OBJECTS['doc-fupan'];
+    const sp = SPACES.find(s => s.id === obj.space) || SPACES[0];
+    $('#crumbSpace').textContent = sp.name;
+    $('#crumbObj').textContent = obj.name;
+    $('#pluginChip').textContent = obj.plugin;
+
+    const surface = $('#primarySurface');
+    if (obj.kind === 'doc') renderDocSurface(surface, obj);
+    else if (obj.kind === 'graph') renderGraphSurface(surface, obj);
+    else if (obj.kind === 'tool') renderToolSurface(surface, obj);
+    else if (obj.kind === 'project') renderProjectSurface(surface, obj);
+    else if (obj.kind === 'archive') renderArchiveSurface(surface, obj);
+
+    renderSplit();
+    updateFocusUI();
+  }
+
+  function renderDocSurface(surface, obj){
+    const tagsHtml = (obj.tags || []).map(t => `<span class="doc-tag">${escHtml(t)}</span>`).join('');
+    let bodyHtml = '';
+    (obj.blocks || []).forEach((b, idx) => {
+      if (b.type === 'h2') bodyHtml += `<h2 class="doc-h2" contenteditable="true" data-bidx="${idx}">${escHtml(b.text)}</h2>`;
+      else if (b.html) bodyHtml += `<p class="doc-para" contenteditable="true" data-bidx="${idx}">${b.html}</p>`;
+      else bodyHtml += `<p class="doc-para" contenteditable="true" data-bidx="${idx}">${escHtml(b.text)}</p>`;
+    });
+
+    let draftHtml = '';
+    if (obj.aiDraft) {
+      const acc = obj.aiDraft.status === 'accepted';
+      draftHtml = `<div class="ai-drop-zone ${acc?'accepted':''}" id="aiDropZone">
+        <div class="ai-drop-head">
+          <span>✎</span>
+          <span>${acc ? `已采纳 · 来自 ${obj.aiDraft.from}` : `Cursor 式 AI 光标落笔建议 · 来自 ${obj.aiDraft.from}`}</span>
+        </div>
+        <div class="ai-drop-text">${escHtml(obj.aiDraft.text)}</div>
+        <div class="ai-drop-acts">
+          ${acc
+            ? `<button class="mini-btn" id="btnRevertDraft">撤回此段落笔</button>`
+            : `<button class="mini-btn ok" id="btnAcceptDraft">✓ 接受落笔到正文</button>
+               <button class="mini-btn" id="btnDiscardDraft">✕ 忽略</button>`}
+        </div>
+      </div>`;
+    }
+
+    surface.innerHTML = `<div class="doc-wrap">
+      <div class="doc-meta-row">
+        ${tagsHtml}
+        <span style="margin-left:auto">正文可直接编辑 · 点击虚线词条唤出 Peek 浮层</span>
+      </div>
+      <input class="doc-title-input" id="docTitleInput" value="${escHtml(obj.name)}">
+      <div id="docBlocks">${bodyHtml}</div>
+      ${draftHtml}
+      <div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-ghost" id="btnAskCurAi">✦ 让当前通道 AI 帮我续写落笔</button>
+        <button class="btn-ghost" id="btnOpenSplitHere">◫ 唤出临时对照分屏</button>
+      </div>
+    </div>`;
+
+    $('#docTitleInput').oninput = e => {
+      obj.name = e.target.value || '未命名笔记';
+      $('#crumbObj').textContent = obj.name;
+      renderSide();
+    };
+
+    surface.querySelectorAll('.peek-ref').forEach(el => {
+      el.onmouseenter = () => {
+        clearTimeout(window.__peekHideTimer);
+        window.__peekHoverTimer = setTimeout(() => openPeek(el.dataset.peek, el, false), 140);
+      };
+      el.onmouseleave = () => {
+        clearTimeout(window.__peekHoverTimer);
+        if (!window.__peekPinned) {
+          window.__peekHideTimer = setTimeout(() => {
+            if (!$('#peekPop:hover')) $('#peekPop').classList.remove('show');
+          }, 220);
+        }
+      };
+      el.onclick = e => {
+        e.stopPropagation();
+        clearTimeout(window.__peekHoverTimer);
+        openPeek(el.dataset.peek, el, true);
+      };
+    });
+
+    // CopilotKit Shared State：感知主区光标所在段落与文本选区
+    surface.querySelectorAll('[data-bidx]').forEach(el => {
+      el.addEventListener('focus', () => {
+        const snippet = (el.textContent || '').trim().slice(0, 22);
+        updateSharedState(`《${obj.name}》段落 #${Number(el.dataset.bidx)+1}：“${snippet}…”`);
+      });
+    });
+
+    const btnAcc = $('#btnAcceptDraft');
+    if (btnAcc) btnAcc.onclick = () => {
+      obj.aiDraft.status = 'accepted';
+      showToast('已采纳 AI 落笔并写入正文');
+      renderMain();
+    };
+    const btnDis = $('#btnDiscardDraft');
+    if (btnDis) btnDis.onclick = () => {
+      obj.aiDraft = null;
+      showToast('已忽略本次 AI 落笔建议');
+      renderMain();
+    };
+    const btnRev = $('#btnRevertDraft');
+    if (btnRev) btnRev.onclick = () => {
+      obj.aiDraft.status = 'pending';
+      showToast('已撤回为待确认状态');
+      renderMain();
+    };
+    $('#btnAskCurAi').onclick = () => {
+      setRightCollapsed(false);
+      setRightTab('msg');
+      const cur = getActiveChannel();
+      sendUserMessage(`/落笔 请基于《${obj.name}》给我一段精炼的补充落笔`);
+      showToast(`已向「${cur.name}」发送落笔指令`);
+    };
+    $('#btnOpenSplitHere').onclick = toggleSplit;
+  }
+
+  function renderGraphSurface(surface, obj){
+    const nodes = [
+      { id:'me', x:360, y:210, r:34, label:'我（主体）', sub:'以人为根', fill:'var(--primary)', txt:'var(--bg-canvas)' },
+      { id:'yunxi', x:190, y:125, r:26, label:'云昔', sub:'local 主脑', fill:'var(--accent-soft)', stroke:'var(--accent)', ch:'yunxi' },
+      { id:'proj', x:195, y:295, r:25, label:'项目群', sub:'group · 4人', fill:'#F5EFE4', stroke:'#B26A1D', ch:'proj' },
+      { id:'gpt', x:535, y:95, r:24, label:'GPT', sub:'A·Provider', fill:'#E9F0F8', stroke:'#365C82', ch:'gpt' },
+      { id:'claude', x:580, y:205, r:24, label:'Claude', sub:'A·AG-UI', fill:'#E9F0F8', stroke:'#365C82', ch:'claude' },
+      { id:'gemini', x:530, y:315, r:24, label:'Gemini', sub:'A·Provider', fill:'#E9F0F8', stroke:'#365C82', ch:'gemini' },
+      { id:'bidiu', x:90, y:210, r:20, label:'比丢', sub:'B·A2A', fill:'#EDF5EE', stroke:'#3B7A5A', ch:'bidiu' },
+      { id:'xiyao', x:350, y:62, r:20, label:'汐瑶', sub:'B·A2A', fill:'#EDF5EE', stroke:'#3B7A5A', ch:'xiyao' },
+      { id:'ningxi', x:360, y:355, r:20, label:'凝析', sub:'B·MCP', fill:'#EDF5EE', stroke:'#3B7A5A', ch:'ningxi' }
+    ];
+    const edges = [
+      ['me','yunxi','本地直连'], ['me','proj','群组总线'],
+      ['me','gpt','Provider'], ['me','claude','AG-UI'], ['me','gemini','Provider'],
+      ['yunxi','bidiu','A2A'], ['yunxi','xiyao','A2A'], ['me','ningxi','MCP']
+    ];
+    const findN = id => nodes.find(n => n.id === id);
+
+    let svgInner = '';
+    edges.forEach(([a,b,lbl]) => {
+      const na = findN(a), nb = findN(b);
+      const mx = (na.x + nb.x)/2, my = (na.y + nb.y)/2;
+      svgInner += `<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="${a==='me'?'':'4 3'}"/>
+        <text x="${mx}" y="${my-4}" text-anchor="middle" font-size="9.5" fill="var(--ink-3)">${lbl}</text>`;
+    });
+    nodes.forEach(n => {
+      svgInner += `<g class="g-node" ${n.ch?`data-open-ch="${n.ch}"`:''}>
+        <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${n.fill}" stroke="${n.stroke||'none'}" stroke-width="1.6"/>
+        <text x="${n.x}" y="${n.y+3}" text-anchor="middle" font-size="${n.id==='me'?12.5:11.5}" font-weight="600" fill="${n.txt||'var(--ink)'}">${n.label}</text>
+        <text x="${n.x}" y="${n.y+n.r+14}" text-anchor="middle" font-size="10" fill="var(--ink-3)">${n.sub}</text>
+      </g>`;
+    });
+
+    surface.innerHTML = `<div class="graph-wrap">
+      <div class="wb-head">
+        <div>
+          <h1>${escHtml(obj.name)}</h1>
+          <p>${escHtml(obj.desc)}。</p>
+        </div>
+        <button class="btn-dark" id="btnGraphAddCh">＋ 接入新节点</button>
+      </div>
+      <div class="graph-box">
+        <svg class="graph-svg" viewBox="0 0 720 410">${svgInner}</svg>
+        <div class="graph-legend">
+          <span><i class="ldot" style="background:var(--primary)"></i>以人为根（主体）</span>
+          <span><i class="ldot" style="background:var(--accent)"></i>本地 AI（local）</span>
+          <span><i class="ldot" style="background:#365C82"></i>外部模型（A 路线 · Provider）</span>
+          <span><i class="ldot" style="background:#3B7A5A"></i>Agent 邻居（B 路线 · MCP/A2A）</span>
+        </div>
+      </div>
+    </div>`;
+
+    surface.querySelectorAll('[data-open-ch]').forEach(el => {
+      el.onclick = () => {
+        setRightCollapsed(false);
+        setRightTab('msg');
+        selectChannel(el.dataset.openCh);
+        showToast('已切入该节点标准通道');
+      };
+    });
+    $('#btnGraphAddCh').onclick = () => openModal('addChModal');
+  }
+
+  function renderToolSurface(surface, obj){
+    const kpiHtml = obj.kpis.map((k, idx) => `<div class="kpi clickable" data-detail-kpi="${idx}" title="点击查看指标细节视图（非多窗口）"><b>${k[0]}${k[1]?`<u>${k[1]}</u>`:''}</b><span>${k[2]}</span></div>`).join('');
+    const days = ['一','二','三','四','五','六','日'];
+    const maxV = Math.max(...obj.bars, 1);
+    const barsHtml = obj.bars.map((v,i) => `<div style="height:${Math.max(8, Math.round(v/maxV*100))}%" class="${v===maxV?'b':''}" data-l="${days[i]}"></div>`).join('');
+    const rowsHtml = obj.rows.map((r,i) => `<div class="wb-rw">
+      <span class="idx">0${i+1}</span>
+      <span class="t">${escHtml(r[0])}</span>
+      <span class="bar"><i style="width:${r[1]}%"></i></span>
+      <span class="m">${r[1]}%</span>
+    </div>`).join('');
+
+    surface.innerHTML = `<div class="wb-wrap">
+      <div class="wb-head">
+        <div>
+          <h1>${escHtml(obj.name)}</h1>
+          <p>${escHtml(obj.desc)}。点击任意指标块可展开轻细节视图（非多窗口）。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-ghost" id="btnToolAskAi">让 AI 复盘数据</button>
+          <button class="btn-dark" id="btnToolLog">＋ ${escHtml(obj.action)}</button>
+        </div>
+      </div>
+      <div class="kpis">${kpiHtml}</div>
+      <div class="wb-cols">
+        <section class="wb-card">
+          <h3>${obj.chart} <span>${obj.unit}</span></h3>
+          <div class="bars">${barsHtml}</div>
+        </section>
+        <section class="wb-card">
+          <h3>${obj.sideTitle} <span>${obj.sideTag}</span></h3>
+          <div class="wb-rows">${rowsHtml}</div>
+        </section>
+      </div>
+    </div>`;
+
+    surface.querySelectorAll('[data-detail-kpi]').forEach(el => {
+      el.onclick = () => {
+        const k = obj.kpis[Number(el.dataset.detailKpi)];
+        openDetailDrawer(`${obj.name} · ${k[2]}`, `
+          <div style="font-size:28px;font-weight:600;color:var(--ink);margin-bottom:8px;">${k[0]} <span style="font-size:13px;color:var(--ink-3)">${k[1]}</span></div>
+          <p>该指标隶属「${escHtml(obj.name)}」插件数据面，已替代旧版 31 个多窗口弹窗，以原地滑出细节视图承载。</p>
+          <div style="margin-top:14px;"><button class="mini-btn solid" id="detailSendToAi">将此指标发给当前 AI 分析</button></div>
+        `, () => {
+          closeDetailDrawer();
+          setRightCollapsed(false);
+          setRightTab('msg');
+          sendUserMessage(`请分析「${obj.name}」的指标「${k[2]}：${k[0]}${k[1]}」，给我下一步行动建议`);
+        });
+      };
+    });
+
+    $('#btnToolLog').onclick = () => {
+      const n = parseInt(obj.kpis[0][0].replace(/[^\d]/g,''), 10);
+      if (!isNaN(n)) obj.kpis[0][0] = obj.kpis[0][0].replace(String(n), String(n + 1));
+      obj.bars[6] = Math.min(100, obj.bars[6] + 12);
+      showToast(`已记录一次「${obj.name}」`);
+      renderMain();
+    };
+    $('#btnToolAskAi').onclick = () => {
+      setRightCollapsed(false);
+      setRightTab('msg');
+      sendUserMessage(`请结合我主区「${obj.name}」的最新数据（${obj.kpis[0][2]} ${obj.kpis[0][0]}${obj.kpis[0][1]}）给一条简短复盘建议`);
+    };
+  }
+
+  function renderProjectSurface(surface, obj){
+    const labelMap = { done:'已完成', doing:'进行中', todo:'待排期' };
+    const rowsHtml = state.tasks.map(t => `<tr>
+      <td><b class="task-title-link" data-detail-task="${t.id}" title="点击展开任务细节视图">${escHtml(t.title)}</b></td>
+      <td><span class="proto-badge">${escHtml(t.slice)}</span></td>
+      <td>${escHtml(t.owner)}</td>
+      <td><button class="status-chip ${t.status}" data-cycle-task="${t.id}">● ${labelMap[t.status]}</button></td>
+      <td><button class="mini-btn" data-ping-task="${t.id}">派发到通道</button></td>
+    </tr>`).join('');
+
+    surface.innerHTML = `<div class="wb-wrap">
+      <div class="wb-head">
+        <div>
+          <h1>${escHtml(obj.name)}</h1>
+          <p>${escHtml(obj.desc)} · 点击任意任务名展开细节视图，点击状态切换进度。</p>
+        </div>
+        <button class="btn-dark" id="btnAddTask">＋ 新增切片任务</button>
+      </div>
+      <table class="task-table">
+        <thead><tr><th>任务项</th><th>切片阶段</th><th>责任节点</th><th>状态</th><th>协同</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>`;
+
+    surface.querySelectorAll('[data-detail-task]').forEach(el => {
+      el.onclick = () => {
+        const t = state.tasks.find(x => x.id === el.dataset.detailTask);
+        if (!t) return;
+        openDetailDrawer(`切片任务 · ${t.slice}`, `
+          <h4 style="color:var(--ink);margin-bottom:8px;">${escHtml(t.title)}</h4>
+          <p><b>责任节点：</b>${escHtml(t.owner)}（对应通道：<code>${escHtml(t.ch)}</code>）</p>
+          <p><b>当前状态：</b>${labelMap[t.status]}</p>
+          <p style="margin-top:8px;">依据 08 §五原则：旧多窗口任务卡已降级为原地细节抽屉，保持主区单一视线焦点。</p>
+          <div style="margin-top:14px;"><button class="mini-btn solid" id="detailSendToAi">打开 ${escHtml(t.owner)} 通道跟进</button></div>
+        `, () => {
+          closeDetailDrawer();
+          setRightCollapsed(false);
+          setRightTab('msg');
+          selectChannel(t.ch);
+        });
+      };
+    });
+
+    surface.querySelectorAll('[data-cycle-task]').forEach(b => {
+      b.onclick = () => {
+        const t = state.tasks.find(x => x.id === b.dataset.cycleTask);
+        if (!t) return;
+        t.status = t.status === 'todo' ? 'doing' : (t.status === 'doing' ? 'done' : 'todo');
+        saveAll();
+        renderMain();
+      };
+    });
+    surface.querySelectorAll('[data-ping-task]').forEach(b => {
+      b.onclick = () => {
+        const t = state.tasks.find(x => x.id === b.dataset.pingTask);
+        if (!t) return;
+        setRightCollapsed(false);
+        setRightTab('msg');
+        selectChannel(t.ch);
+        sendUserMessage(`/目标 跟进任务「${t.title}」（当前状态：${labelMap[t.status]}），请回报下一步计划`);
+      };
+    });
+    $('#btnAddTask').onclick = () => {
+      const name = prompt('输入新的纵向切片任务名称：');
+      if (!name || !name.trim()) return;
+      state.tasks.unshift({ id:'t'+Date.now(), title:name.trim(), owner:'云昔', ch:'yunxi', status:'todo', slice:'新增项' });
+      saveAll();
+      renderMain();
+      showToast('已添加到项目视图');
+    };
+  }
+
+  function renderArchiveSurface(surface, obj){
+    const memRows = channels.map(c => `<div class="asset-row">
+      <div class="asset-ic">${escHtml(c.avatar)}</div>
+      <div class="asset-info">
+        <div class="asset-nm">${escHtml(c.name)} <span class="proto-badge">${escHtml(c.proto)}</span></div>
+        <div class="asset-d">${escHtml(c.mem)} · ${c.msgs.length} 条记录（本地与外部 AI 同等文件层记忆）</div>
+      </div>
+      <button class="mini-btn" data-jump-ch="${c.id}">打开通道</button>
+    </div>`).join('');
+
+    const tempRows = state.archivedTemp.map(a => `<div class="asset-row">
+      <div class="asset-ic">临</div>
+      <div class="asset-info">
+        <div class="asset-nm">${escHtml(a.name)}</div>
+        <div class="asset-d">归档于 ${a.archivedAt} · ${escHtml(a.summary)}</div>
+      </div>
+      <button class="mini-btn solid" data-restore-temp="${a.id}">恢复为活跃通道</button>
+    </div>`).join('');
+
+    surface.innerHTML = `<div class="wb-wrap">
+      <div class="wb-head">
+        <div>
+          <h1>${escHtml(obj.name)}</h1>
+          <p>${escHtml(obj.desc)}</p>
+        </div>
+      </div>
+      <h2 class="doc-h2" style="margin-top:20px;">已自动归档的临时会话（支持无损恢复）</h2>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+        ${tempRows || '<div style="font-size:12px;color:var(--ink-3)">暂无归档临时会话</div>'}
+      </div>
+      <h2 class="doc-h2" style="margin-top:24px;">全通道文件层记忆索引（data/memory/）</h2>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">${memRows}</div>
+    </div>`;
+
+    surface.querySelectorAll('[data-jump-ch]').forEach(b => {
+      b.onclick = () => { setRightCollapsed(false); setRightTab('msg'); selectChannel(b.dataset.jumpCh); };
+    });
+    surface.querySelectorAll('[data-restore-temp]').forEach(b => {
+      b.onclick = () => {
+        const idx = state.archivedTemp.findIndex(x => x.id === b.dataset.restoreTemp);
+        if (idx < 0) return;
+        const item = state.archivedTemp.splice(idx, 1)[0];
+        const cid = 'restored_' + Date.now();
+        channels.push({
+          id:cid, name:item.name, avatar:'复', type:'temp', proto:'已恢复 · 保留会话',
+          zone:'active', temp:true, exempted:true, unread:0, lastTs:Date.now(),
+          mem:`data/memory/${cid}.jsonl`, sub:'从档案柜恢复并已开启手动保留',
+          msgs:[{ kind:'text', from:'系统', me:false, ts:nowHM(), text:`已从档案柜恢复历史摘要：${item.summary}` }]
+        });
+        saveAll();
+        setRightCollapsed(false);
+        setRightTab('msg');
+        selectChannel(cid);
+        renderMain();
+        showToast('已恢复至活跃通道并开启「保留会话」');
+      };
+    });
+  }
+
+  function renderSplit(){
+    const area = $('#workspaceArea');
+    area.classList.toggle('split-on', !!state.splitOpen);
+    $('#btnSplit').classList.toggle('active', !!state.splitOpen);
+    $('#splitSelect').value = state.splitDoc;
+    $('#splitBody').innerHTML = SPLIT_DOCS[state.splitDoc] || SPLIT_DOCS.v2spec;
+  }
+
+  /* ==========================================================================
+     8. RENDER: RIGHT PANE (AI 聊天框 + 标准通道组织学 + 提案 + 资产 + 收起态头像条)
+     ========================================================================== */
+  function getActiveChannel(){
+    return channels.find(c => c.id === state.activeCh) || channels[0];
+  }
+
+  function renderRight(){
+    renderPendingBadges();
+    renderChannelHeader();
+    renderChannelList();
+    renderMessageFlow();
+    renderProposals();
+    renderAssets();
+    renderRightMini();
+    updateTabsUI();
+  }
+
+  function renderPendingBadges(){
+    const pending = state.proposals.filter(p => p.status === 'pending');
+    const pb = $('#propBadge');
+    pb.textContent = pending.length;
+    pb.style.display = pending.length ? '' : 'none';
+    $('#assetBadge').textContent = state.assets.length;
+
+    const banner = $('#pendingBanner');
+    if (pending.length > 0 && state.rightTab === 'msg') {
+      banner.classList.remove('hidden');
+      $('#pendingBannerText').textContent = `${pending.length} 条待签字提案 · ${pending[0].title}`;
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function updateTabsUI(){
+    $$('.ctab').forEach(t => t.classList.toggle('on', t.dataset.rtab === state.rightTab));
+    ['msg','prop','asset'].forEach(p => {
+      $('#rpage-' + p).classList.toggle('show', state.rightTab === p);
+    });
+    renderPendingBadges();
+  }
+
+  const CAP_LABELS = {
+    text:'对话', stream:'流式', vision:'视野感知', cursor_drop:'光标落笔',
+    tool_call:'工具动作', ag_ui:'AG-UI卡片', proposal:'提案签字', mcp:'MCP工具', offline:'离线只读'
+  };
+
+  function renderChannelHeader(){
+    const c = getActiveChannel();
+    const isPinned = c.zone === 'pinned';
+    const caps = c.capabilities || ['text'];
+    $('#aiPresenceText').textContent = `AI 在场 · ${c.name.split(' ')[0]}待命`;
+    $('#memPathHint').textContent = c.mem;
+    $('#compInput').placeholder = `给 ${c.name.split(' ')[0]} 下指令或讨论…（@ 提通道，/ 唤命令）`;
+
+    // 能力层（07 §6.3 / 08 §4）：按通道声明的能力清单动态渲染可用指令工具
+    $$('#directivePills .dpill').forEach(p => {
+      const req = p.dataset.cap;
+      const supported = !req || caps.includes(req);
+      p.style.display = supported ? '' : 'none';
+    });
+
+    const capHtml = caps.slice(0, 5).map(k => `<span class="cap-chip">${CAP_LABELS[k] || k}</span>`).join('');
+
+    $('#chHeader').innerHTML = `
+      <div class="av ${c.type}">${escHtml(c.avatar)}</div>
+      <div class="ch-meta">
+        <div class="ch-title-line">
+          <span class="ch-name">${escHtml(c.name)}</span>
+          <span class="proto-badge">${escHtml(c.proto)}</span>
+        </div>
+        <div class="ch-sub">${escHtml(c.sub)}</div>
+        <div class="cap-row">${capHtml}</div>
+      </div>
+      ${c.temp ? `<button class="exempt-btn" id="btnExemptTemp">${c.exempted ? '✓ 已保留' : '保留会话'}</button>` : ''}
+      <button class="icon-btn" id="btnPinActive" style="${isPinned?'color:var(--accent);background:var(--accent-soft);':''}" title="${isPinned?'取消置顶':'置顶到通道列表顶部（上限 7）'}">${svg('pin', 14, 1.8)}</button>
+    `;
+
+    $('#btnPinActive').onclick = () => togglePinChannel(c.id);
+    const ex = $('#btnExemptTemp');
+    if (ex) ex.onclick = () => {
+      c.exempted = !c.exempted;
+      c.proto = c.exempted ? '临时 · 已豁免归档' : '临时会话 · Arc 哲学';
+      saveAll();
+      renderRight();
+      showToast(c.exempted ? '已开启手动保留，不会自动归档' : '已恢复 2h 自动归档');
+    };
+  }
+
+  function renderChannelList(){
+    const list = $('#chList');
+    const bar = $('#chBar');
+    bar.classList.toggle('closed', !!state.chListCollapsed);
+    list.classList.toggle('hidden', !!state.chListCollapsed);
+
+    const totalVirtual = 85 + channels.length; // 模拟百级通道容量（23+12+56 等折叠收纳）
+    $('#chBarLabel').textContent = state.chListCollapsed
+      ? `通道列表已收起（共 ${totalVirtual} 通道 · 消息流已吃满）`
+      : `通道列表 · ${totalVirtual} 通道（当前视野 ≤15 行）`;
+
+    const q = (window.__chFilter || '').trim().toLowerCase();
+    const matchQ = c => !q || c.name.toLowerCase().includes(q) || c.proto.toLowerCase().includes(q);
+
+    const pinned = channels.filter(c => c.zone === 'pinned' && matchQ(c));
+    const active = channels.filter(c => c.zone === 'active' && matchQ(c)).sort((a,b) => b.lastTs - a.lastTs);
+    const folded = channels.filter(c => c.zone === 'fold' && matchQ(c));
+    // 纪律 2：未读徽标是收纳区唯一越狱权！
+    const jailbreaks = folded.filter(c => c.unread > 0);
+
+    const renderRow = (c, extraCls='') => `
+      <div class="ch-row ${c.id===state.activeCh?'on':''} ${extraCls}" data-ch="${c.id}">
+        <div class="av sm ${c.type}">${escHtml(c.avatar)}</div>
+        <span class="nm">${escHtml(c.name)}</span>
+        ${c.temp ? `<span class="tag-sm">${c.exempted?'保留':'2h归档'}</span>` : ''}
+        ${c.unread ? `<span class="unread">${c.unread}</span>` : ''}
+        <button class="pin-act" data-pin-ch="${c.id}" title="${c.zone==='pinned'?'取消置顶':'置顶'}">${c.zone==='pinned'?'✕':'置顶'}</button>
+      </div>`;
+
+    let html = window.__showChFilter ? `<div class="ch-filter-row"><input id="chFilterInput" value="${escHtml(window.__chFilter||'')}" placeholder="快速过滤通道或按 ⌘K 全局搜…"></div>` : '';
+
+    if (pinned.length) {
+      html += `<div class="zone-lbl"><span>置顶 · 人工意志</span><span>${pinned.length}/7</span></div>`;
+      html += pinned.map(c => renderRow(c)).join('');
+    }
+    if (active.length) {
+      html += `<div class="zone-lbl"><span>活跃 · 时间序自动</span><span>${active.length}</span></div>`;
+      html += active.map(c => renderRow(c)).join('');
+    }
+    if (jailbreaks.length) {
+      html += `<div class="zone-lbl" style="color:var(--danger)"><span>收纳区未读浮出（越狱权）</span><span>${jailbreaks.length}</span></div>`;
+      html += jailbreaks.map(c => renderRow(c, 'jailbreak')).join('');
+    }
+
+    // 收纳折叠组
+    const foldDefs = [
+      { key:'a2a', label:'领域网 · agent 邻居', baseCnt:20 },
+      { key:'ext', label:'外部 AI · provider', baseCnt:11 },
+      { key:'bc',  label:'订阅 / 广播（静默收信）', baseCnt:55 }
+    ];
+    html += `<div class="zone-lbl"><span>收纳 · 类型分组折叠</span><span>自动归类</span></div>`;
+    foldDefs.forEach(fg => {
+      const items = folded.filter(c => c.foldGroup === fg.key);
+      const isOpen = !!state.foldOpen[fg.key] || !!q;
+      const cnt = fg.baseCnt + items.length;
+      html += `<div class="fold-row ${isOpen?'open':''}" data-fold="${fg.key}">
+        <span class="arr">▸</span>
+        <span>${fg.label}</span>
+        <span class="fcnt">${cnt}</span>
+      </div>
+      <div class="fold-children ${isOpen?'':'hidden'}">
+        ${items.map(c => renderRow(c)).join('')}
+      </div>`;
+    });
+
+    // 08 §4.5 兜底入口：全部 · 字母索引 / 筛选器
+    const azOpen = !!state.foldOpen['__all_az__'];
+    const azKey = window.__azFilter || 'ALL';
+    const azKeys = ['ALL','A','C','D','G','云','比','汐','凝'];
+    const azFiltered = channels.filter(c => {
+      if (azKey === 'ALL') return true;
+      return c.name.toUpperCase().startsWith(azKey) || c.avatar.toUpperCase() === azKey;
+    }).sort((a,b) => a.name.localeCompare(b.name, 'zh-CN'));
+
+    html += `<div class="all-fallback-bar">
+      <div class="fold-row ${azOpen?'open':''}" data-fold="__all_az__">
+        <span class="arr">▸</span>
+        <span>全部 · 字母索引 / 筛选器（兜底）</span>
+        <span class="fcnt">${channels.length}</span>
+      </div>
+      <div class="fold-children ${azOpen?'':'hidden'}">
+        <div class="az-strip">${azKeys.map(k => `<button class="az-btn ${azKey===k?'on':''}" data-az="${k}">${k==='ALL'?'全部':k}</button>`).join('')}</div>
+        ${azFiltered.map(c => renderRow(c)).join('') || '<div style="padding:6px 8px;font-size:11px;color:var(--ink-3)">无匹配通道</div>'}
+      </div>
+    </div>`;
+
+    list.innerHTML = html;
+
+    list.querySelectorAll('[data-az]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        window.__azFilter = btn.dataset.az;
+        renderChannelList();
+      };
+    });
+
+    const fi = $('#chFilterInput');
+    if (fi) {
+      fi.oninput = e => {
+        window.__chFilter = e.target.value;
+        renderChannelList();
+        const nf = $('#chFilterInput');
+        if (nf) { nf.focus(); nf.setSelectionRange(nf.value.length, nf.value.length); }
+      };
+    }
+    list.querySelectorAll('[data-ch]').forEach(el => {
+      el.onclick = e => {
+        if (e.target.closest('[data-pin-ch]')) return;
+        selectChannel(el.dataset.ch);
+      };
+    });
+    list.querySelectorAll('[data-pin-ch]').forEach(btn => {
+      btn.onclick = e => { e.stopPropagation(); togglePinChannel(btn.dataset.pinCh); };
+    });
+    list.querySelectorAll('[data-fold]').forEach(el => {
+      el.onclick = () => {
+        const k = el.dataset.fold;
+        state.foldOpen[k] = !state.foldOpen[k];
+        saveAll();
+        renderChannelList();
+      };
+    });
+  }
+
+  function renderMessageFlow(){
+    const c = getActiveChannel();
+    const flow = $('#flow');
+    flow.innerHTML = '';
+
+    c.msgs.forEach((m, idx) => {
+      if (m.kind === 'text') {
+        const div = document.createElement('div');
+        div.className = 'msg' + (m.me ? ' me' : '');
+        div.innerHTML = `<div class="mhead"><b>${escHtml(m.from)}</b><span>${escHtml(m.ts||'')}</span></div><div>${escHtml(m.text)}</div>`;
+        flow.appendChild(div);
+      } else if (m.kind === 'tool_call') {
+        const div = document.createElement('div');
+        div.className = 'gcard tool-card' + (m.reverted ? ' reverted' : '');
+        div.innerHTML = `
+          <div class="gcard-head">
+            <span>⚙ ${escHtml(m.title)}</span>
+            <span class="gcard-tag ${m.reverted?'':'ok'}">${m.reverted ? '已撤回' : '动作时间线'}</span>
+          </div>
+          <div class="gcard-body">${escHtml(m.detail)}</div>
+          <div class="gcard-acts">
+            <button class="mini-btn" data-undo-tc="${idx}">${m.reverted ? '重新执行' : '↩ 撤回此动作'}</button>
+          </div>`;
+        flow.appendChild(div);
+      } else if (m.kind === 'card') {
+        const div = document.createElement('div');
+        div.className = 'gcard';
+        if (m.cardType === 'insert') {
+          div.innerHTML = `
+            <div class="gcard-head">
+              <span>${escHtml(m.title)}</span>
+              <span class="gcard-tag ok">AG-UI · 落笔卡</span>
+            </div>
+            <div class="gcard-body">${escHtml(m.body)}</div>
+            <div class="gcard-acts">
+              <button class="mini-btn solid" data-insert-idx="${idx}">✎ 落笔到主生产区</button>
+              <button class="mini-btn" data-save-asset="${idx}">存入资产</button>
+            </div>`;
+        } else if (m.cardType === 'vision') {
+          const vItems = (m.items||[]).map(it => `<div class="vision-item"><b>${escHtml(it.k)}</b><span>${escHtml(it.v)}</span></div>`).join('');
+          div.innerHTML = `
+            <div class="gcard-head">
+              <span>${escHtml(m.title)}</span>
+              <span class="gcard-tag ok">它看见的 · 视野卡</span>
+            </div>
+            <div class="vision-grid">${vItems}</div>`;
+        } else if (m.cardType === 'proposal') {
+          const p = state.proposals.find(x => x.id === m.propId);
+          if (!p) return;
+          div.className = 'gcard ' + (p.status === 'pending' ? 'sign-card' : '');
+          const stLbl = p.status === 'pending' ? '待签字' : (p.status === 'signed' ? '已签字' : '已退回修改');
+          div.innerHTML = `
+            <div class="gcard-head">
+              <span>提案卡 · ${escHtml(p.title)}</span>
+              <span class="gcard-tag ${p.status==='pending'?'warn':(p.status==='signed'?'ok':'')}">${stLbl}</span>
+            </div>
+            <div class="gcard-body">${escHtml(p.desc)}</div>
+            ${p.status === 'pending' ? `<div class="gcard-acts">
+              <button class="mini-btn ok" data-inline-sign="${p.id}">✓ 知道了（签字）</button>
+              <button class="mini-btn warn" data-inline-rev="${p.id}">✎ 改一下</button>
+            </div>` : ''}`;
+        } else if (m.cardType === 'agui-check') {
+          const itemsHtml = (m.items||[]).map((it, i) => `
+            <label class="agui-check"><input type="checkbox" ${m.checked?.[i]?'checked':''} data-agui-chk="${idx}:${i}"><span>${escHtml(it)}</span></label>`).join('');
+          div.innerHTML = `
+            <div class="gcard-head">
+              <span>${escHtml(m.title)}</span>
+              <span class="gcard-tag">Component as Tool</span>
+            </div>
+            <div class="gcard-body">${itemsHtml}</div>`;
+        } else {
+          div.innerHTML = `
+            <div class="gcard-head"><span>${escHtml(m.title)}</span><span class="gcard-tag">服务卡片</span></div>
+            <div class="gcard-body">${escHtml(m.body)}</div>`;
+        }
+        flow.appendChild(div);
+      }
+    });
+
+    flow.querySelectorAll('[data-undo-tc]').forEach(btn => {
+      btn.onclick = () => {
+        const m = c.msgs[Number(btn.dataset.undoTc)];
+        m.reverted = !m.reverted;
+        saveAll();
+        renderMessageFlow();
+        showToast(m.reverted ? '已撤回该 AI 动作' : '已重新执行该动作');
+      };
+    });
+    flow.querySelectorAll('[data-insert-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const m = c.msgs[Number(btn.dataset.insertIdx)];
+        insertIntoMainDoc(c.name, m.insertText || m.body);
+      };
+    });
+    flow.querySelectorAll('[data-save-asset]').forEach(btn => {
+      btn.onclick = () => {
+        const m = c.msgs[Number(btn.dataset.saveAsset)];
+        state.assets.unshift({
+          id:'a'+Date.now(), icon:'doc', name:m.title.replace(/^✎\s*/,''),
+          desc:`来自 ${c.name} · 刚沉淀`, path:`data/memory/asset-${Date.now()}.md`,
+          content: m.insertText || m.body
+        });
+        saveAll();
+        renderRight();
+        showToast('已沉淀至「资产」分页（文件层可携带）');
+      };
+    });
+    flow.querySelectorAll('[data-inline-sign]').forEach(btn => {
+      btn.onclick = () => {
+        const p = state.proposals.find(x => x.id === btn.dataset.inlineSign);
+        if (!p) return;
+        p.status = 'signed';
+        p.time = nowHM() + ' · 已签字';
+        saveAll();
+        renderRight();
+        showToast(`已在消息流内签字确认「${p.title}」`);
+      };
+    });
+    flow.querySelectorAll('[data-inline-rev]').forEach(btn => {
+      btn.onclick = () => {
+        setRightTab('prop');
+        showToast('已跳转提案分页，可直接输入修改意见');
+      };
+    });
+    flow.querySelectorAll('[data-agui-chk]').forEach(inp => {
+      inp.onchange = () => {
+        const [mi, ci] = inp.dataset.aguiChk.split(':').map(Number);
+        const m = c.msgs[mi];
+        m.checked = m.checked || {};
+        m.checked[ci] = inp.checked;
+        saveAll();
+        const doneCount = Object.values(m.checked).filter(Boolean).length;
+        if (doneCount === m.items.length) showToast('AG-UI 核查卡已全部勾选完成！');
+      };
+    });
+
+    flow.scrollTop = flow.scrollHeight;
+  }
+
+  function renderProposals(){
+    $$('#propFilters .fpill').forEach(b => b.classList.toggle('on', b.dataset.pf === state.propFilter));
+    const list = $('#propList');
+    const rows = state.proposals.filter(p => state.propFilter === 'all' || p.status === state.propFilter);
+    const statusText = { pending:'待签字', signed:'已签字', queued:'排队中', revised:'已退回修改' };
+
+    list.innerHTML = rows.map(p => `
+      <div class="prow ${p.status}">
+        <div class="prow-title">
+          <span>${escHtml(p.title)}</span>
+          <span class="gcard-tag ${p.status==='pending'?'warn':(p.status==='signed'?'ok':'')}">${statusText[p.status]}</span>
+        </div>
+        <div class="prow-desc">${escHtml(p.desc)}</div>
+        ${p.revisionNote ? `<div class="prow-desc" style="margin-top:5px;color:var(--accent)">修改意见：${escHtml(p.revisionNote)}</div>` : ''}
+        <div class="prow-meta">
+          <span class="proto-badge">${escHtml(p.who)}</span>
+          <span>${escHtml(p.time)}</span>
+        </div>
+        ${p.status === 'pending' ? `
+          <div class="gcard-acts">
+            <button class="mini-btn ok" data-sign-p="${p.id}">✓ 知道了（签字）</button>
+            <button class="mini-btn warn" data-rev-p="${p.id}">✎ 改一下</button>
+          </div>
+          <div class="revise-box" id="revbox-${p.id}" style="display:none">
+            <input id="revinp-${p.id}" placeholder="输入修改意见，发回 ${escHtml(p.who)} 通道…">
+            <button class="mini-btn solid" data-send-rev="${p.id}">发送</button>
+          </div>` : ''}
+      </div>`).join('') || '<div style="text-align:center;padding:28px;color:var(--ink-3);font-size:12px;">当前筛选下暂无提案</div>';
+
+    list.querySelectorAll('[data-sign-p]').forEach(b => {
+      b.onclick = () => {
+        const p = state.proposals.find(x => x.id === b.dataset.signP);
+        if (!p) return;
+        p.status = 'signed';
+        p.time = nowHM() + ' · 已签字';
+        saveAll();
+        renderRight();
+        showToast(`已签字确认「${p.title}」`);
+      };
+    });
+    list.querySelectorAll('[data-rev-p]').forEach(b => {
+      b.onclick = () => {
+        const box = $('#revbox-' + b.dataset.revP);
+        if (box) { box.style.display = box.style.display === 'none' ? 'flex' : 'none'; $('#revinp-' + b.dataset.revP).focus(); }
+      };
+    });
+    list.querySelectorAll('[data-send-rev]').forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.sendRev;
+        const p = state.proposals.find(x => x.id === id);
+        const val = ($('#revinp-' + id)?.value || '').trim();
+        if (!p || !val) return;
+        p.status = 'revised';
+        p.revisionNote = val;
+        const ch = channels.find(c => c.id === p.ch) || channels[0];
+        ch.msgs.push({ kind:'text', from:'我', me:true, ts:nowHM(), text:`/纠正 关于提案「${p.title}」：${val}` });
+        ch.lastTs = Date.now();
+        saveAll();
+        renderRight();
+        showToast(`已将修改意见发回「${ch.name}」通道`);
+      };
+    });
+  }
+
+  function renderAssets(){
+    const list = $('#assetList');
+    list.innerHTML = state.assets.map(a => `
+      <div class="asset-row">
+        <div class="asset-ic">${svg(a.icon, 16)}</div>
+        <div class="asset-info">
+          <div class="asset-nm">${escHtml(a.name)}</div>
+          <div class="asset-d">${escHtml(a.desc)} · <code>${escHtml(a.path)}</code></div>
+        </div>
+        <div class="asset-ops">
+          <button class="mini-btn" data-reuse-a="${a.id}">复用</button>
+          <button class="mini-btn solid" data-export-a="${a.id}">带走</button>
+        </div>
+      </div>`).join('') + `
+      <div style="border:1px dashed var(--border-strong);border-radius:10px;padding:11px;text-align:center;font-size:11px;color:var(--ink-3);">
+        沉淀的资产基于文件层记忆存储，支持一键「复用」至主区或「带走」跨 AI 迁移。
+      </div>`;
+
+    list.querySelectorAll('[data-reuse-a]').forEach(b => {
+      b.onclick = () => {
+        const a = state.assets.find(x => x.id === b.dataset.reuseA);
+        if (a) insertIntoMainDoc(`资产库 · ${a.name}`, a.content);
+      };
+    });
+    list.querySelectorAll('[data-export-a]').forEach(b => {
+      b.onclick = () => {
+        const a = state.assets.find(x => x.id === b.dataset.exportA);
+        if (!a) return;
+        const blob = new Blob([a.content], { type:'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = a.name.replace(/[^\w\u4e00-\u9fa5-]/g,'_') + '.md';
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast(`已导出可携带文件：${a.name}.md`);
+      };
+    });
+  }
+
+  function renderRightMini(){
+    const pendingCnt = state.proposals.filter(p => p.status === 'pending').length;
+    const topChs = [
+      ...channels.filter(c => c.zone === 'pinned'),
+      ...channels.filter(c => c.zone === 'active').slice(0, 3)
+    ];
+    let html = `<button class="icon-btn" id="miniExpandRight" title="展开 AI 聊天框">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="rail-sep"></div>`;
+
+    topChs.forEach(c => {
+      html += `<button class="mini-av ${c.id===state.activeCh?'on':''}" data-mini-ch="${c.id}" title="${escHtml(c.name)}">
+        ${escHtml(c.avatar)}
+        ${c.unread ? `<span class="bdg">${c.unread}</span>` : ''}
+      </button>`;
+    });
+
+    html += `<div class="rail-sep"></div>
+      <button class="mini-av" id="miniPropBtn" title="待签字提案 (${pendingCnt})">
+        签${pendingCnt ? `<span class="bdg warn">${pendingCnt}</span>` : ''}
+      </button>
+      <button class="mini-av" id="miniAssetBtn" title="沉淀资产">资</button>
+      <div class="rail-spacer"></div>
+      <button class="icon-btn" id="miniAddCh" title="添加外部 AI 通道">${svg('plus', 16)}</button>`;
+
+    $('#rightMini').innerHTML = html;
+
+    $('#miniExpandRight').onclick = () => setRightCollapsed(false);
+    $$('#rightMini [data-mini-ch]').forEach(b => {
+      b.onclick = () => { setRightCollapsed(false); setRightTab('msg'); selectChannel(b.dataset.miniCh); };
+    });
+    $('#miniPropBtn').onclick = () => { setRightCollapsed(false); setRightTab('prop'); };
+    $('#miniAssetBtn').onclick = () => { setRightCollapsed(false); setRightTab('asset'); };
+    $('#miniAddCh').onclick = () => openModal('addChModal');
+  }
+
+  /* ==========================================================================
+     9. CORE ACTIONS & INTERACTIVE LOGIC
+     ========================================================================== */
+  function switchSpace(spId){
+    state.space = spId;
+    const sp = SPACES.find(s => s.id === spId);
+    if (sp && (!OBJECTS[state.activeObj] || OBJECTS[state.activeObj].space !== spId)) {
+      state.activeObj = sp.groups[0].items[0];
+    }
+    saveAll();
+    renderRail();
+    renderSide();
+    renderMain();
+  }
+
+  function openObject(oid){
+    const obj = OBJECTS[oid];
+    if (!obj) return;
+    state.space = obj.space;
+    state.activeObj = oid;
+    closeDetailDrawer();
+    saveAll();
+    renderRail();
+    renderSide();
+    renderMain();
+    updateSharedState(`《${obj.name}》（${obj.plugin}）`);
+  }
+
+  function selectChannel(cid){
+    const c = channels.find(x => x.id === cid);
+    if (!c) return;
+    state.activeCh = cid;
+    if (c.unread > 0) c.unread = 0; // 点开即清零未读（收纳区越狱通道随之安静回位）
+    saveAll();
+    renderRight();
+  }
+
+  function togglePinChannel(cid){
+    const c = channels.find(x => x.id === cid);
+    if (!c) return;
+    if (c.zone === 'pinned') {
+      c.zone = 'active';
+      showToast(`已取消置顶「${c.name}」`);
+    } else {
+      const pinnedCnt = channels.filter(x => x.zone === 'pinned').length;
+      if (pinnedCnt >= 7) {
+        showToast('置顶区已达 7 个上限（侧栏组织学注意力预算保护）');
+        return;
+      }
+      c.zone = 'pinned';
+      showToast(`已置顶「${c.name}」（${pinnedCnt+1}/7）`);
+    }
+    saveAll();
+    renderRight();
+  }
+
+  function setLeftCollapsed(on){
+    state.leftCollapsed = !!on;
+    $('#app').classList.toggle('left-collapsed', state.leftCollapsed);
+    saveAll();
+    renderRail();
+    updateFocusUI();
+  }
+
+  function setRightCollapsed(on){
+    state.rightCollapsed = !!on;
+    const app = $('#app');
+    app.classList.toggle('right-collapsed', state.rightCollapsed);
+    if (!state.rightCollapsed) {
+      $('#rightPane').style.width = state.rightWidth + 'px';
+      $('#rightPane').style.flexBasis = state.rightWidth + 'px';
+    } else {
+      $('#rightPane').style.width = '';
+      $('#rightPane').style.flexBasis = '';
+    }
+    saveAll();
+    updateFocusUI();
+  }
+
+  function toggleFocusMode(){
+    const isFocus = state.leftCollapsed && state.rightCollapsed;
+    setLeftCollapsed(!isFocus);
+    setRightCollapsed(!isFocus);
+    showToast(!isFocus ? '已进入纯专注模式（双收两侧栏，主区吃满全屏）' : '已退出纯专注模式并复原容器');
+  }
+
+  function updateFocusUI(){
+    const isFocus = state.leftCollapsed && state.rightCollapsed;
+    $('#btnFocus').classList.toggle('active', isFocus);
+    $('#focusLabel').textContent = isFocus ? '退出专注' : '纯专注';
+  }
+
+  function toggleSplit(){
+    state.splitOpen = !state.splitOpen;
+    saveAll();
+    renderSplit();
+    showToast(state.splitOpen ? '已唤出临时对照分屏（非常驻）' : '已关闭临时对照分屏');
+  }
+
+  function toggleChList(){
+    state.chListCollapsed = !state.chListCollapsed;
+    saveAll();
+    renderChannelList();
+  }
+
+  function setRightTab(tab){
+    state.rightTab = tab;
+    saveAll();
+    updateTabsUI();
+  }
+
+  function toggleFavorite(cmdId){
+    const idx = state.favorites.indexOf(cmdId);
+    if (idx >= 0) {
+      state.favorites.splice(idx, 1);
+      showToast('已从左侧收藏夹移除');
+    } else {
+      state.favorites.push(cmdId);
+      showToast('已收藏到左侧 ★ 收藏夹');
+    }
+    saveAll();
+    renderSide();
+  }
+
+  function cycleTheme(){
+    const order = ['warm', 'mono', 'dark'];
+    state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+    document.documentElement.setAttribute('data-theme', state.theme);
+    saveAll();
+    renderRail();
+    showToast(`已切换主题：${themeLabel()}`);
+  }
+
+  function createNewNote(){
+    const id = 'doc-note-' + Date.now();
+    const num = SPACES[0].groups[0].items.length + 1;
+    OBJECTS[id] = {
+      space:'kb', kind:'doc', plugin:'块级文档插件', icon:'pen',
+      name:`新建卡片笔记 #${num}`, desc:'刚创建的卡片笔记',
+      tags:['新建笔记','可编辑'],
+      blocks:[{ type:'p', text:'在这里开始专注写作，或在右侧 AI 通道输入 /落笔 召唤 AI 直接写到光标处…' }]
+    };
+    SPACES[0].groups[0].items.unshift(id);
+    openObject(id);
+    showToast(`已创建「新建卡片笔记 #${num}」`);
+  }
+
+  function insertIntoMainDoc(sourceName, text){
+    let obj = OBJECTS[state.activeObj];
+    if (!obj || obj.kind !== 'doc') {
+      openObject('doc-fupan');
+      obj = OBJECTS['doc-fupan'];
+    }
+    obj.aiDraft = { from: sourceName, status: 'pending', text };
+    renderMain();
+    const dz = $('#aiDropZone');
+    if (dz) dz.scrollIntoView({ behavior:'smooth', block:'center' });
+    showToast(`已落笔至主生产区《${obj.name}》光标处，请确认采纳`);
+  }
+
+  /* ---- 发送消息 & 模拟标准通道流式响应 ---- */
+  function sendUserMessage(raw){
+    const text = (raw ?? $('#compInput').value).trim();
+    if (!text) return;
+    const c = getActiveChannel();
+    if (raw === undefined) {
+      $('#compInput').value = '';
+      $('#compInput').style.height = 'auto';
+    }
+    hideCompPopup();
+
+    // 快捷命令拦截
+    if (text === '/收回' || text.startsWith('/收回 ')) {
+      const lastTc = [...c.msgs].reverse().find(m => m.kind === 'tool_call' && !m.reverted);
+      c.msgs.push({ kind:'text', from:'我', me:true, ts:nowHM(), text });
+      if (lastTc) {
+        lastTc.reverted = true;
+        c.msgs.push({ kind:'text', from:c.name.split(' ')[0], me:false, ts:nowHM(), text:`收到指令，已撤回上一条动作「${lastTc.title}」。` });
+      } else {
+        c.msgs.push({ kind:'text', from:c.name.split(' ')[0], me:false, ts:nowHM(), text:'当前通道暂无可撤回的动作记录。' });
+      }
+      c.lastTs = Date.now();
+      saveAll();
+      renderRight();
+      return;
+    }
+
+    c.msgs.push({ kind:'text', from:'我', me:true, ts:nowHM(), text });
+    c.lastTs = Date.now(); // 活跃区按时间序自动维护
+    saveAll();
+    renderRight();
+
+    // 模拟真实逐字流式响应（stream） + 动态更新右上角「AI 正在做什么」胶囊
+    const shortName = c.name.split(' ')[0];
+    $('#aiPresenceText').textContent = `AI 在场 · ${shortName}正在推演…`;
+    const isDrop = text.startsWith('/落笔') || text.includes('落笔') || text.includes('续写');
+    const isGoal = text.startsWith('/目标');
+    const sharedHint = (window.__sharedEnabled !== false && window.__sharedSnippet) ? `（已读取 Shared State：${window.__sharedSnippet}）` : '';
+
+    const fullReply = isDrop
+      ? `已感知你主生产区当前焦点《${OBJECTS[state.activeObj]?.name||'当前文档'}》${sharedHint}，已生成一段落笔建议卡片：`
+      : isGoal
+        ? `目标已登记并写入 ${c.mem}。如方向有偏差，可随时点击上方动作卡片「↩ 撤回此动作」或发送 /纠正。`
+        : `已收到（通道协议：${c.proto}）${sharedHint}。关于「${text.slice(0,26)}${text.length>26?'…':''}」，需要我以 /落笔 卡片直接写入主生产区，还是提交一条待签字提案？`;
+
+    const flow = $('#flow');
+    const streamEl = document.createElement('div');
+    streamEl.className = 'msg';
+    streamEl.innerHTML = `<div class="mhead"><b>${escHtml(shortName)}</b><span>stream…</span></div><div class="stream-txt"></div>`;
+    flow.appendChild(streamEl);
+    const streamTxt = streamEl.querySelector('.stream-txt');
+
+    let pos = 0;
+    const stepTimer = setInterval(() => {
+      pos += 4;
+      streamTxt.textContent = fullReply.slice(0, pos);
+      flow.scrollTop = flow.scrollHeight;
+      if (pos >= fullReply.length) {
+        clearInterval(stepTimer);
+        if (isGoal) {
+          c.msgs.push({
+            kind:'tool_call', id:'tc'+Date.now(),
+            title:`拆解目标并写入 ${c.mem}`,
+            detail:`已接管指令「${text.replace(/^\/目标\s*/,'')}」，执行链路已纳入可撤回时间线。`,
+            reverted:false
+          });
+        }
+        c.msgs.push({ kind:'text', from:shortName, me:false, ts:nowHM(), text:fullReply });
+        if (isDrop) {
+          c.msgs.push({
+            kind:'card', cardType:'insert',
+            title:`✎ ${shortName} 的落笔建议`,
+            body:'通过将功能从空间维度迁移到时间维度（⌘K + 消息流卡片 + Peek 浮层），Alongside 在承载上百个外部 AI 通道与插件时仍保持三块骨架零膨胀。',
+            insertText:`【${shortName} 落笔补充】通过将功能从空间维度迁移到时间维度（⌘K 命令总线 + 消息流生成式卡片 + Peek 浮层），Alongside 在承载百级外部 AI 通道时依然保持三块核心布局零膨胀。`
+          });
+        }
+        c.lastTs = Date.now();
+        saveAll();
+        renderRight();
+      }
+    }, 28);
+  }
+
+  /* ---- @通道 与 /指令 实时弹窗 ---- */
+  function checkCompPopup(){
+    const val = $('#compInput').value;
+    const pop = $('#compPopup');
+    if (val.endsWith('@')) {
+      pop.innerHTML = channels.slice(0, 7).map(c => `
+        <button class="comp-pop-item" data-pick-at="${c.id}">
+          <div class="av sm ${c.type}">${escHtml(c.avatar)}</div>
+          <b>${escHtml(c.name)}</b>
+          <span class="desc">${escHtml(c.proto)}</span>
+        </button>`).join('');
+      pop.classList.add('show');
+      pop.querySelectorAll('[data-pick-at]').forEach(b => {
+        b.onclick = () => {
+          const ch = channels.find(x => x.id === b.dataset.pickAt);
+          $('#compInput').value = val + ch.name.split(' ')[0] + ' ';
+          hideCompPopup();
+          selectChannel(ch.id);
+          $('#compInput').focus();
+        };
+      });
+    } else if (val === '/') {
+      const dirs = [
+        ['/目标 ', '下达结构化任务目标（记入动作时间线）'],
+        ['/纠正 ', '修正 AI 当前推演方向'],
+        ['/落笔 ', '生成建议卡片并支持一键落笔主区光标'],
+        ['/收回 ', '撤回当前通道上一条 AI 执行动作']
+      ];
+      pop.innerHTML = dirs.map(([k,d]) => `
+        <button class="comp-pop-item" data-pick-dir="${k}">
+          <b>${k}</b><span class="desc">${d}</span>
+        </button>`).join('');
+      pop.classList.add('show');
+      pop.querySelectorAll('[data-pick-dir]').forEach(b => {
+        b.onclick = () => {
+          $('#compInput').value = b.dataset.pickDir;
+          hideCompPopup();
+          $('#compInput').focus();
+        };
+      });
+    } else {
+      hideCompPopup();
+    }
+  }
+  function hideCompPopup(){ $('#compPopup').classList.remove('show'); }
+
+  /* ==========================================================================
+     10. OVERLAYS: ⌘K / PEEK / ADD CHANNEL / ALL OBJECTS / LAYOUT SPEC
+     ========================================================================== */
+  let cmdkItems = [], cmdkSel = 0;
+
+  function openModal(id){
+    closeModals();
+    $('#scrim').classList.add('on');
+    $('#' + id).classList.add('on');
+  }
+  function closeModals(){
+    $('#scrim').classList.remove('on');
+    $$('.modal').forEach(m => m.classList.remove('on'));
+    $('#peekPop').classList.remove('show');
+  }
+
+  function openCmdk(prefill=''){
+    openModal('cmdkModal');
+    const inp = $('#cmdkInput');
+    inp.value = prefill;
+    cmdkSel = 0;
+    renderCmdk(prefill);
+    setTimeout(() => inp.focus(), 20);
+  }
+
+  function renderCmdk(q){
+    q = (q || '').trim().toLowerCase();
+    const list = [];
+
+    // 混排：空查询时智能配比（4 通道 + 6 命令 + 3 对象），有查询时全量模糊命中
+    const chMatches = channels
+      .filter(c => !q || c.name.toLowerCase().includes(q) || c.proto.toLowerCase().includes(q))
+      .map(c => ({ kind:'ch', id:c.id, title:c.name, tag:'通道 · ' + c.proto.split(' ')[0], icon:'sparkle', run:()=>{ setRightCollapsed(false); setRightTab('msg'); selectChannel(c.id); } }));
+    const fnMatches = COMMANDS
+      .filter(c => !q || c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q))
+      .map(c => ({ kind:'fn', id:c.id, title:c.name, tag:'功能命令', icon:c.icon, run:c.run }));
+    const objMatches = Object.entries(OBJECTS)
+      .filter(([oid, o]) => !q || o.name.toLowerCase().includes(q) || (o.desc||'').toLowerCase().includes(q))
+      .map(([oid, o]) => ({ kind:'obj', id:oid, title:o.name, tag:o.plugin, icon:o.icon, run:()=>openObject(oid) }));
+
+    if (!q) {
+      list.push(...chMatches.slice(0, 4), ...fnMatches.slice(0, 6), ...objMatches.slice(0, 3));
+    } else {
+      list.push(...chMatches, ...fnMatches, ...objMatches);
+    }
+
+    cmdkItems = list.slice(0, 18);
+    if (cmdkSel >= cmdkItems.length) cmdkSel = 0;
+    $('#cmdkStats').textContent = `${channels.length} 通道 · ${COMMANDS.length} 命令 · ${Object.keys(OBJECTS).length} 对象`;
+
+    if (!cmdkItems.length) {
+      $('#cmdkList').innerHTML = '<div style="padding:30px;text-align:center;color:var(--ink-3);font-size:12px;">没有匹配项——功能无限，入口只有一个</div>';
+      return;
+    }
+
+    let html = `<div class="cmdk-sec">${q ? '混排搜索结果' : '通道 · 命令 · 对象（Raycast 范式）'}</div>`;
+    cmdkItems.forEach((it, i) => {
+      const starred = it.kind === 'fn' && state.favorites.includes(it.id);
+      html += `<div class="cmd-row ${i===cmdkSel?'sel':''}" data-ci="${i}" role="button">
+        ${svg(it.icon, 15)}
+        <span>${escHtml(it.title)}</span>
+        <span class="ctag ${it.kind}">${escHtml(it.tag)}</span>
+        ${it.kind === 'fn' ? `<button class="star-btn ${starred?'starred':''}" data-cmd-star="${it.id}" title="${starred?'取消侧栏收藏':'收藏到左侧栏'}">${starred?'★':'☆'}</button>` : ''}
+      </div>`;
+    });
+    $('#cmdkList').innerHTML = html;
+
+    $$('#cmdkList .cmd-row').forEach(el => {
+      el.onmouseenter = () => { cmdkSel = Number(el.dataset.ci); paintCmdkSel(); };
+      el.onclick = e => {
+        const st = e.target.closest('[data-cmd-star]');
+        if (st) {
+          e.stopPropagation();
+          toggleFavorite(st.dataset.cmdStar);
+          renderCmdk($('#cmdkInput').value);
+          return;
+        }
+        execCmdk(Number(el.dataset.ci));
+      };
+    });
+  }
+
+  function paintCmdkSel(){
+    const rows = $$('#cmdkList .cmd-row');
+    rows.forEach((r,i) => r.classList.toggle('sel', i === cmdkSel));
+    if (rows[cmdkSel]) rows[cmdkSel].scrollIntoView({ block:'nearest' });
+  }
+  function execCmdk(i){
+    const it = cmdkItems[i];
+    if (!it) return;
+    closeModals();
+    it.run();
+  }
+
+  function openPeek(key, anchor, pinned=false){
+    const d = PEEK_DATA[key];
+    if (!d) return;
+    window.__peekPinned = !!pinned;
+    const pop = $('#peekPop');
+    const rect = anchor.getBoundingClientRect();
+    pop.innerHTML = `
+      <h4><span>${escHtml(d.title)}</span><span class="proto-badge">${escHtml(d.tag)}</span></h4>
+      <p>${escHtml(d.body)}</p>
+      <div class="gcard-acts">
+        <button class="mini-btn solid" id="peekJump">打开来源对象</button>
+        <button class="mini-btn" id="peekSendAi">发给当前 AI</button>
+      </div>`;
+    pop.style.left = Math.min(window.innerWidth - 330, Math.max(16, rect.left)) + 'px';
+    pop.style.top = Math.min(window.innerHeight - 180, rect.bottom + 8) + 'px';
+    pop.classList.add('show');
+
+    pop.onmouseenter = () => clearTimeout(window.__peekHideTimer);
+    pop.onmouseleave = () => {
+      if (!window.__peekPinned) {
+        window.__peekHideTimer = setTimeout(() => pop.classList.remove('show'), 200);
+      }
+    };
+    $('#peekJump').onclick = () => { pop.classList.remove('show'); openObject(d.targetObj); };
+    $('#peekSendAi').onclick = () => {
+      pop.classList.remove('show');
+      setRightCollapsed(false);
+      setRightTab('msg');
+      sendUserMessage(`请结合引用「${d.title}」帮我做延伸分析`);
+    };
+  }
+
+  /* ---- 点任意块 → 细节视图（非多窗口，08 §五） ---- */
+  function openDetailDrawer(title, html, onAction){
+    $('#detailTitle').textContent = title;
+    $('#detailBody').innerHTML = html;
+    $('#detailDrawer').classList.add('show');
+    const btn = $('#detailSendToAi');
+    if (btn && onAction) btn.onclick = onAction;
+  }
+  function closeDetailDrawer(){
+    $('#detailDrawer').classList.remove('show');
+  }
+
+  /* ---- CopilotKit Shared State 实时上下文更新 ---- */
+  window.__sharedEnabled = true;
+  window.__sharedSnippet = '';
+  function updateSharedState(desc){
+    window.__sharedSnippet = desc;
+    const el = $('#sharedStateText');
+    if (!el) return;
+    el.textContent = window.__sharedEnabled
+      ? `Shared State：已感知 ${desc}`
+      : `Shared State：已暂停向外部通道透传`;
+  }
+
+  function openAllModal(){
+    openModal('allModal');
+    $('#allFilterInput').value = '';
+    renderAllGrid('');
+    setTimeout(() => $('#allFilterInput').focus(), 20);
+  }
+  function renderAllGrid(q){
+    q = (q || '').trim().toLowerCase();
+    let html = '', total = 0;
+    SPACES.forEach(sp => {
+      const ids = sp.groups.flatMap(g => g.items).filter(id => {
+        const o = OBJECTS[id];
+        return o && (!q || o.name.toLowerCase().includes(q) || (o.desc||'').toLowerCase().includes(q));
+      });
+      if (!ids.length) return;
+      total += ids.length;
+      html += `<div style="margin-bottom:14px;">
+        <div style="font-size:10.5px;color:var(--ink-3);font-weight:600;letter-spacing:.08em;margin-bottom:6px;">${sp.name} · ${ids.length}</div>
+        <div class="all-grid">${ids.map(id => {
+          const o = OBJECTS[id];
+          return `<button class="tile" data-all-open="${id}">
+            ${svg(o.icon, 16)}
+            <div><b>${escHtml(o.name)}</b><span>${escHtml(o.desc||'')}</span></div>
+          </button>`;
+        }).join('')}</div>
+      </div>`;
+    });
+    $('#allModalBody').innerHTML = html || '<div style="text-align:center;padding:28px;color:var(--ink-3)">无匹配对象或插件</div>';
+    $('#allModalSub').textContent = `共 ${total} 项 · 跨 ${SPACES.length} 个空间`;
+    $$('#allModalBody [data-all-open]').forEach(b => {
+      b.onclick = () => { closeModals(); openObject(b.dataset.allOpen); };
+    });
+  }
+
+  function openSpecModal(){
+    openModal('specModal');
+    const layoutSnapshot = {
+      theme: state.theme,
+      layout: {
+        leftCollapsed: state.leftCollapsed,
+        rightCollapsed: state.rightCollapsed,
+        rightWidth: state.rightWidth,
+        channelListCollapsed: state.chListCollapsed,
+        temporarySplitOpen: state.splitOpen,
+        pureFocusMode: state.leftCollapsed && state.rightCollapsed
+      },
+      activeContext: { space: state.space, object: state.activeObj, channel: state.activeCh, rightTab: state.rightTab },
+      favorites: state.favorites,
+      pinnedChannels: channels.filter(c => c.zone === 'pinned').map(c => c.id),
+      totalRegisteredChannels: channels.length
+    };
+    $('#layoutJsonBox').textContent = JSON.stringify(layoutSnapshot, null, 2);
+  }
+
+  /* ==========================================================================
+     11. EVENT WIRING & DRAG RESIZER
+     ========================================================================== */
+  let addRoute = 'A';
+  function initEvents(){
+    $('#btnCollapseLeft').onclick = () => setLeftCollapsed(true);
+    $('#btnCollapseRight').onclick = () => setRightCollapsed(true);
+    $('#sideSearchBtn').onclick = () => openCmdk('');
+    $('#openAllBtn').onclick = openAllModal;
+    $('#btnSplit').onclick = toggleSplit;
+    $('#btnCloseSplit').onclick = () => { state.splitOpen = false; saveAll(); renderSplit(); };
+    $('#splitSelect').onchange = e => { state.splitDoc = e.target.value; saveAll(); renderSplit(); };
+    $('#btnFocus').onclick = toggleFocusMode;
+    $('#aiPresencePill').onclick = () => { setRightCollapsed(false); setRightTab('msg'); };
+    $('#netAuthPill').onclick = e => {
+      e.stopPropagation();
+      $('#statusPop').classList.toggle('show');
+    };
+    $('#btnCloseDetail').onclick = closeDetailDrawer;
+    $('#btnToggleShared').onclick = () => {
+      window.__sharedEnabled = !window.__sharedEnabled;
+      const b = $('#btnToggleShared');
+      b.textContent = window.__sharedEnabled ? '透传开' : '已暂停';
+      b.classList.toggle('off', !window.__sharedEnabled);
+      updateSharedState(window.__sharedSnippet || `《${OBJECTS[state.activeObj]?.name||'当前焦点'}》`);
+      showToast(window.__sharedEnabled ? '已开启 Shared State 主区上下文感知' : '已暂停向外部通道透传主区上下文');
+    };
+    // 实时监听主生产区文本选区（CopilotKit Shared State）
+    document.addEventListener('selectionchange', () => {
+      const sel = window.getSelection();
+      if (!sel || !sel.toString().trim()) return;
+      const anchorNode = sel.anchorNode;
+      if (anchorNode && $('#primarySurface')?.contains(anchorNode)) {
+        const txt = sel.toString().trim().slice(0, 24);
+        updateSharedState(`选中文本“${txt}${sel.toString().trim().length>24?'…':''}”`);
+      }
+    });
+
+    $('#btnToggleChList').onclick = toggleChList;
+    $('#btnToggleChFilter').onclick = () => {
+      window.__showChFilter = !window.__showChFilter;
+      if (!window.__showChFilter) window.__chFilter = '';
+      if (state.chListCollapsed) { state.chListCollapsed = false; saveAll(); }
+      renderChannelList();
+      if (window.__showChFilter) setTimeout(() => $('#chFilterInput')?.focus(), 10);
+    };
+    $('#btnOpenAddCh').onclick = () => openModal('addChModal');
+    $('#pendingBanner').onclick = () => setRightTab('prop');
+
+    $$('.ctab').forEach(t => { t.onclick = () => setRightTab(t.dataset.rtab); });
+    $$('#propFilters .fpill').forEach(b => {
+      b.onclick = () => { state.propFilter = b.dataset.pf; renderProposals(); };
+    });
+
+    // 指令快捷胶囊
+    $$('.dpill').forEach(p => {
+      p.onclick = () => {
+        const inp = $('#compInput');
+        inp.value = p.dataset.ins + inp.value.replace(/^(\/\S+\s+|@)/, '');
+        inp.focus();
+        checkCompPopup();
+      };
+    });
+
+    // 输入框交互
+    const compInput = $('#compInput');
+    compInput.addEventListener('input', () => {
+      compInput.style.height = 'auto';
+      compInput.style.height = Math.min(84, compInput.scrollHeight) + 'px';
+      checkCompPopup();
+    });
+    compInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendUserMessage();
+      }
+    });
+    $('#sendBtn').onclick = () => sendUserMessage();
+
+    // 添加外部通道模态框（A 路线 / B 路线 / C 路线安全离线导入）
+    $$('.route-card').forEach(rc => {
+      rc.onclick = () => {
+        addRoute = rc.dataset.route;
+        $$('.route-card').forEach(x => x.classList.toggle('on', x === rc));
+        $('#routeAFields').style.display = addRoute === 'A' ? '' : 'none';
+        $('#routeBFields').style.display = addRoute === 'B' ? '' : 'none';
+        $('#routeCFields').style.display = addRoute === 'C' ? '' : 'none';
+        $('#routeClassField').style.display = addRoute === 'C' ? 'none' : '';
+      };
+    });
+    $('#btnConfirmAddCh').onclick = () => {
+      const cid = 'ch_' + Date.now();
+      if (addRoute === 'C') {
+        const fileInp = $('#offlineImportFile');
+        const file = fileInp?.files?.[0];
+        const name = ($('#newChName').value || '').trim() || (file ? `离线导入 · ${file.name.replace(/\.[^.]+$/,'')}` : 'ChatGPT 官方导出 · 离线历史');
+        const finalizeC = (snippet) => {
+          channels.unshift({
+            id: cid, name, avatar:'导', type:'temp', proto:'C · 安全离线导入',
+            zone:'active', unread:0, lastTs:Date.now(), mem:`data/memory/${cid}.jsonl`,
+            capabilities:['text','offline'],
+            sub:'官方导出文件离线入库（无实时逆向镜像风险）',
+            msgs:[
+              { kind:'text', from:'系统', me:false, ts:nowHM(), text:`已按 07 §4.2 C 路线安全姿势离线导入历史至 data/memory/${cid}.jsonl。` },
+              { kind:'card', cardType:'info', title:'📄 导入会话摘要', body: snippet }
+            ]
+          });
+          $('#newChName').value = '';
+          closeModals();
+          setRightCollapsed(false);
+          setRightTab('msg');
+          selectChannel(cid);
+          saveAll();
+          showToast(`已安全离线导入「${name}」`);
+        };
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = () => finalizeC(String(reader.result || '').slice(0, 180) + '…');
+          reader.readAsText(file);
+        } else {
+          finalizeC('示例官方导出片段：包含 14 轮关于前端架构演进的历史记录，现已转为本地文件层记忆，可跨 AI 引用。');
+        }
+        return;
+      }
+      const name = ($('#newChName').value || '').trim();
+      if (!name) { showToast('请先填写通道显示名'); return; }
+      const cls = $('#newChClass').value;
+      const isA = addRoute === 'A';
+      const detail = isA ? $('#newChProvider').value : ($('#newChEndpoint').value.trim() || 'mcp://local/agent');
+      const newCh = {
+        id: cid,
+        name,
+        avatar: name.charAt(0).toUpperCase(),
+        type: cls === 'temp' ? 'temp' : (isA ? 'provider' : 'a2a'),
+        proto: isA ? 'A · Provider' : 'B · MCP/A2A',
+        zone: cls === 'broadcast' ? 'fold' : 'active',
+        foldGroup: cls === 'broadcast' ? 'bc' : undefined,
+        temp: cls === 'temp',
+        exempted: false,
+        unread: 0,
+        lastTs: Date.now(),
+        mem: `data/memory/${cid}.jsonl`,
+        capabilities: isA ? ['text','stream','cursor_drop'] : ['text','tool_call','ag_ui','mcp'],
+        sub: `${isA ? 'API 聚合' : '协议层接入'} · ${detail}`,
+        msgs: [
+          { kind:'text', from:name.split(' ')[0], me:false, ts:nowHM(), text:`通道注册成功！已按标准通道协议 v0 接入（${detail}），历史持久化至 data/memory/${cid}.jsonl。` }
+        ]
+      };
+      channels.unshift(newCh);
+      $('#newChName').value = '';
+      closeModals();
+      setRightCollapsed(false);
+      setRightTab('msg');
+      selectChannel(cid);
+      saveAll();
+      showToast(`已接入标准通道「${name}」`);
+    };
+
+    // ⌘K / 全部工具 / 重置布局
+    $('#cmdkInput').oninput = e => { cmdkSel = 0; renderCmdk(e.target.value); };
+    $('#allFilterInput').oninput = e => renderAllGrid(e.target.value);
+    $('#btnResetLayout').onclick = () => {
+      localStorage.removeItem('alongside_v31_state');
+      localStorage.removeItem('alongside_v31_channels');
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      channels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+      closeModals();
+      applyBootState();
+      showToast('已恢复默认布局与初始通道数据');
+    };
+
+    $('#scrim').onclick = closeModals;
+    $$('[data-close-modal]').forEach(b => b.onclick = closeModals);
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#peekPop') && !e.target.closest('.peek-ref')) {
+        $('#peekPop').classList.remove('show');
+        window.__peekPinned = false;
+      }
+      if (!e.target.closest('#statusPop') && !e.target.closest('#netAuthPill')) {
+        $('#statusPop').classList.remove('show');
+      }
+      if (!e.target.closest('.composer-wrap')) hideCompPopup();
+    });
+
+    // 全局键盘流
+    document.addEventListener('keydown', e => {
+      const meta = e.metaKey || e.ctrlKey;
+      if (meta && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if ($('#cmdkModal').classList.contains('on')) closeModals();
+        else openCmdk('');
+        return;
+      }
+      if (e.key === 'Escape') {
+        if ($('#scrim').classList.contains('on') || $('#peekPop').classList.contains('show')) {
+          closeModals();
+        } else if (state.leftCollapsed && state.rightCollapsed) {
+          toggleFocusMode();
+        }
+        return;
+      }
+      if ($('#cmdkModal').classList.contains('on')) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); cmdkSel = Math.min(cmdkSel + 1, cmdkItems.length - 1); paintCmdkSel(); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); cmdkSel = Math.max(cmdkSel - 1, 0); paintCmdkSel(); }
+        if (e.key === 'Enter') { e.preventDefault(); execCmdk(cmdkSel); }
+      }
+    });
+
+    // 副屏左边缘拖拽改宽
+    const resizer = $('#rightResizer');
+    let dragging = false;
+    resizer.addEventListener('mousedown', e => {
+      dragging = true;
+      resizer.classList.add('dragging');
+      document.body.style.userSelect = 'none';
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      const w = Math.min(560, Math.max(310, window.innerWidth - e.clientX));
+      state.rightWidth = w;
+      $('#rightPane').style.width = w + 'px';
+      $('#rightPane').style.flexBasis = w + 'px';
+    });
+    window.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      resizer.classList.remove('dragging');
+      document.body.style.userSelect = '';
+      saveAll();
+    });
+  }
+
+  function applyBootState(){
+    document.documentElement.setAttribute('data-theme', state.theme || 'warm');
+    $('#app').classList.toggle('left-collapsed', !!state.leftCollapsed);
+    $('#app').classList.toggle('right-collapsed', !!state.rightCollapsed);
+    if (!state.rightCollapsed && state.rightWidth) {
+      $('#rightPane').style.width = state.rightWidth + 'px';
+      $('#rightPane').style.flexBasis = state.rightWidth + 'px';
+    }
+    renderRail();
+    renderSide();
+    renderMain();
+    renderRight();
+  }
+
+  initEvents();
+  applyBootState();
+
+  // 可选哈希快捷直达视图（便于演示与分享）
+  if (location.hash === '#cmdk') setTimeout(() => openCmdk(''), 40);
+  if (location.hash === '#all') setTimeout(() => openAllModal(), 40);
+  if (location.hash === '#graph') setTimeout(() => { switchSpace('net'); openObject('net-map'); }, 40);
+  if (location.hash === '#tools') setTimeout(() => { switchSpace('tools'); openObject('tool-read'); }, 40);
+  if (location.hash === '#split') setTimeout(() => { state.splitOpen = true; renderSplit(); }, 40);
+  if (location.hash === '#focus') setTimeout(() => { setLeftCollapsed(true); setRightCollapsed(true); }, 40);
+  if (location.hash === '#prop') setTimeout(() => { setRightCollapsed(false); setRightTab('prop'); }, 40);
+})();
+</script>
+</body>
+</html>

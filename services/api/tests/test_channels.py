@@ -32,7 +32,9 @@ from modules.channels.models import ChannelRow  # noqa: E402
 BASE = "/api/v1/channels"
 
 #: 契约 §2 冻结的信封字段集 —— 改动它 = 改契约，必须走 RFC，这条测试就是那扇门
-ENVELOPE_KEYS = {"channel_id", "type", "route", "message", "memory_path", "seq", "direction", "ok", "error"}
+ENVELOPE_KEYS = {
+    "channel_id", "type", "route", "message", "memory_path", "seq", "direction", "ok", "error"
+}
 MESSAGE_KEYS = {"from", "ts", "kind", "payload", "mid"}
 
 
@@ -144,13 +146,17 @@ def test_create_provider_channel_shape(client, auth):
 def test_auto_channel_id_from_name_and_duplicate(client, auth):
     out = _mk(client, auth, name="DeepSeek API")
     assert out["channel_id"].startswith("ch_deepseek_api")
-    r = client.post(BASE, json={"name": "另一个", "channel_id": out["channel_id"], "api_style": "echo"}, headers=auth)
+    r = client.post(BASE, json={"name": "另一个", "channel_id": out[
+        "channel_id"], "api_style": "echo"}, headers=auth
+    )
     assert r.status_code == 409
 
 
 def test_illegal_channel_id_is_rejected(client, auth):
     for bad in ("../etc/passwd", "CH-UPPER", "-lead", "有中文", "a" * 70):
-        r = client.post(BASE, json={"name": "x", "channel_id": bad, "api_style": "echo"}, headers=auth)
+        r = client.post(BASE, json={
+            "name": "x", "channel_id": bad, "api_style": "echo"}, headers=auth
+        )
         assert r.status_code == 422, (bad, r.text)
 
 
@@ -159,19 +165,28 @@ def test_type_route_pairing_is_enforced(client, auth):
     assert r.status_code == 422 and "local" in r.text
     r = client.post(BASE, json={"name": "怪2", "type": "local", "route": "B"}, headers=auth)
     assert r.status_code == 422
-    r = client.post(BASE, json={"name": "怪3", "type": "provider", "api_style": "nope"}, headers=auth)
+    r = client.post(BASE, json={
+        "name": "怪3", "type": "provider", "api_style": "nope"}, headers=auth
+    )
     assert r.status_code == 422
 
 
 def test_unknown_config_key_is_rejected(client, auth):
-    r = client.post(BASE, json={"name": "脏配置", "api_style": "echo", "config": {"temprature": 0.9}}, headers=auth)
+    r = client.post(BASE, json={"name": "脏配置", "api_style": "echo", "config": {
+        "temprature": 0.9}}, headers=auth
+    )
     assert r.status_code == 422 and "temprature" in r.text
 
 
 def test_endpoint_outside_allowlist_is_rejected(client, auth):
     r = client.post(
         BASE,
-        json={"name": "直连", "type": "provider", "endpoint": "https://api.openai.com/v1", "model": "gpt"},
+        json={
+            "name": "直连",
+            "type": "provider",
+            "endpoint": "https://api.openai.com/v1",
+            "model": "gpt"
+        },
         headers=auth,
     )
     assert r.status_code == 422
@@ -191,7 +206,9 @@ def test_local_channel_defaults_to_archive_only(client, auth):
 def test_list_sorts_and_counts(client, auth):
     _mk(client, auth, name="静默通道")  # 没说过话 → 垫后
     talk = _mk(client, auth, name="活跃通道", channel_id="ch_talk", api_style="echo")
-    client.post(f"{BASE}/{talk['channel_id']}/messages/inbound", json={"text": "有人说话"}, headers=auth)
+    client.post(f"{BASE}/{talk['channel_id']}/messages/inbound", json={
+        "text": "有人说话"}, headers=auth
+    )
     r = client.get(BASE, headers=auth)
     assert r.status_code == 200
     body = r.json()
@@ -343,7 +360,9 @@ def _openai_ok(request: httpx.Request) -> httpx.Response:
         200,
         json={
             "model": "deepseek-chat",
-            "choices": [{"message": {"role": "assistant", "content": "收到"}, "finish_reason": "stop"}],
+            "choices": [{"message": {
+                "role": "assistant", "content": "收到"}, "finish_reason": "stop"}
+            ],
             "usage": {"total_tokens": 21},
         },
     )
@@ -444,7 +463,9 @@ def test_route_b_a2a_send_and_parse_artifacts(client, auth, monkeypatch):
                     "task": {
                         "id": "t1",
                         "status": {"state": "completed"},
-                        "artifacts": [{"parts": [{"text": "邻居答完了", "mediaType": "text/plain"}]}],
+                        "artifacts": [{"parts": [{
+                            "text": "邻居答完了", "mediaType": "text/plain"}]}
+                        ],
                     }
                 },
             },
@@ -501,7 +522,9 @@ def test_route_b_mcp_tools_call(client, auth, monkeypatch):
         seen["body"] = json.loads(request.content.decode("utf-8"))
         return httpx.Response(
             200,
-            json={"jsonrpc": "2.0", "result": {"content": [{"type": "text", "text": "工具输出"}], "isError": False}},
+            json={"jsonrpc": "2.0", "result": {"content": [{
+                "type": "text", "text": "工具输出"}], "isError": False}
+            },
         )
 
     monkeypatch.setattr(route_b, "open_client", _transport(tools_call))
@@ -557,7 +580,9 @@ def test_agui_inbound_merges_text_deltas(client, auth):
         },
         {"type": "RUN_FINISHED", "threadId": "t", "runId": "r"},
     ]
-    r = client.post(f"{BASE}/ch_agui2/agui", json={"events": events, "thread_id": "t-1"}, headers=auth)
+    r = client.post(f"{BASE}/ch_agui2/agui", json={
+        "events": events, "thread_id": "t-1"}, headers=auth
+    )
     assert r.status_code == 201, r.text
     body = r.json()
     assert body["accepted"] == len(events)

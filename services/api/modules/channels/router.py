@@ -210,7 +210,9 @@ def send_message(
     ))
 
 
-@router.post("/{channel_id}/messages/inbound", response_model=dict, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{channel_id}/messages/inbound", response_model=dict, status_code=status.HTTP_201_CREATED
+)
 def inbound_message(
     channel_id: Annotated[str, FPath(description="通道 id")],
     body: MessageInboundIn,

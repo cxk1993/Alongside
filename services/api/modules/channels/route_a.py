@@ -94,7 +94,9 @@ class OpenAICompatBackend:
         window = int(ctx.cfg("history_window", 12) or 12)
         msgs.extend(_history_messages(history, max(0, min(window, 50))))
         msgs.append({"role": "user", "content": text})
-        body: dict[str, Any] = {"model": ctx.model or ctx.cfg("model", "") or "default", "messages": msgs}
+        body: dict[str, Any] = {"model": ctx.model or ctx.cfg(
+            "model", "") or "default", "messages": msgs
+        }
         for key in ("temperature", "top_p", "max_tokens", "stop", "presence_penalty", "frequency_penalty"):
             val = ctx.cfg(key)
             if val is not None:
@@ -112,7 +114,9 @@ class OpenAICompatBackend:
                 "如 http://127.0.0.1:3000/v1）"
             )
         if not ctx.model:
-            raise ServiceUnavailableError(f"通道 {ctx.channel_id} 未填 model（网关按 model 路由到具体厂商）")
+            raise ServiceUnavailableError(
+                f"通道 {ctx.channel_id} 未填 model（网关按 model 路由到具体厂商）"
+            )
         url = self._url(endpoint)
         body = self.build_body(ctx, text, history)
         try:
@@ -136,7 +140,9 @@ class OpenAICompatBackend:
     def parse(self, data: dict[str, Any], ctx: ChannelContext) -> list[Reply]:
         choices = data.get("choices") or []
         if not choices:
-            raise UpstreamError(f"上游返回里没有 choices：{_brief(json.dumps(data, ensure_ascii=False))}")
+            raise UpstreamError(
+                f"上游返回里没有 choices：{_brief(json.dumps(data, ensure_ascii=False))}"
+            )
         replies: list[Reply] = []
         usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
         for ch in choices:
@@ -193,7 +199,11 @@ class OpenAICompatBackend:
         except httpx.HTTPError as exc:
             return {"reachable": False, "reason": f"{type(exc).__name__}: {exc}", "url": url}
         if resp.status_code >= 400:
-            return {"reachable": False, "reason": f"HTTP {resp.status_code}：{_brief(resp.text)}", "url": url}
+            return {
+                "reachable": False,
+                "reason": f"HTTP {resp.status_code}：{_brief(resp.text)}",
+                "url": url
+            }
         data = resp.json() if resp.text.strip().startswith(("{", "[")) else {}
         items = data.get("data") if isinstance(data, dict) else data
         models = (
@@ -201,7 +211,9 @@ class OpenAICompatBackend:
             if isinstance(items, list)
             else []
         )
-        return {"reachable": True, "reason": "", "url": url, "models": models[:80], "model_count": len(models)}
+        return {"reachable": True, "reason": "", "url": url, "models": models[:80], "model_count": len(
+            models)
+        }
 
 
 class EchoBackend:

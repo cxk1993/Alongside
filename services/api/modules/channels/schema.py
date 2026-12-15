@@ -27,7 +27,9 @@ class ChannelCreate(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1, max_length=120, description="显示名（副屏通道列表与头像首字用它）")
+    name: str = Field(
+        min_length=1, max_length=120, description="显示名（副屏通道列表与头像首字用它）"
+    )
     type: TypeLit = Field(
         default="provider",
         description="通道类型：local=本进程 AI；provider=外部大模型 API（A 路线）；a2a=外部 Agent（B 路线）；group=多方汇聚",
@@ -50,7 +52,11 @@ class ChannelCreate(BaseModel):
         description="接入端点：A 路线填 OpenAI 兼容 base_url（如 http://127.0.0.1:3000/v1）；"
         "B 路线填 a2a://host/ 或 mcp://host/mcp/tool",
     )
-    model: str | None = Field(default=None, max_length=120, description="A 路线的模型名（网关按它路由）；MCP 通道可复用为工具名")
+    model: str | None = Field(
+        default=None,
+        max_length=120,
+        description="A 路线的模型名（网关按它路由）；MCP 通道可复用为工具名"
+    )
     api_style: str | None = Field(
         default=None,
         max_length=32,
@@ -79,8 +85,12 @@ class ChannelCreate(BaseModel):
         max_length=40,
         description="该通道提供的生成式微组件声明：[{ui_component,name,description,input_schema,invoke}]",
     )
-    enabled: bool = Field(default=True, description="是否启用：停用后通道仍在列表里（标「未接入」），但 send 直接 503")
-    note: str | None = Field(default=None, max_length=1000, description="备注（给未来的自己看：为什么建、给谁用）")
+    enabled: bool = Field(
+        default=True, description="是否启用：停用后通道仍在列表里（标「未接入」），但 send 直接 503"
+    )
+    note: str | None = Field(
+        default=None, max_length=1000, description="备注（给未来的自己看：为什么建、给谁用）"
+    )
 
 
 class ChannelUpdate(BaseModel):
@@ -96,15 +106,23 @@ class ChannelUpdate(BaseModel):
     api_style: str | None = Field(
         default=None, max_length=32, description="改后端实现（openai/echo/stub 或 a2a/mcp/agui）"
     )
-    auth_ref: str | None = Field(default=None, max_length=200, description="改密钥引用（传空串=清除引用，值本来就不落库）")
-    system_prompt: str | None = Field(default=None, max_length=8000, description="改系统提示（传空串=清除）")
+    auth_ref: str | None = Field(
+        default=None, max_length=200, description="改密钥引用（传空串=清除引用，值本来就不落库）"
+    )
+    system_prompt: str | None = Field(
+        default=None, max_length=8000, description="改系统提示（传空串=清除）"
+    )
     config: dict[str, Any] | None = Field(default=None, description="整组替换后端私有配置")
-    capabilities: list[str] | None = Field(default=None, max_length=40, description="整组替换能力清单")
+    capabilities: list[str] | None = Field(
+        default=None, max_length=40, description="整组替换能力清单"
+    )
     components: list[dict[str, Any]] | None = Field(
         default=None, max_length=40, description="整组替换生成式组件声明"
     )
     enabled: bool | None = Field(default=None, description="启用/停用")
-    archived: bool | None = Field(default=None, description="手动归档/取消归档（临时通道的自动归档走同一字段）")
+    archived: bool | None = Field(
+        default=None, description="手动归档/取消归档（临时通道的自动归档走同一字段）"
+    )
     note: str | None = Field(default=None, max_length=1000, description="改备注")
 
 
@@ -122,15 +140,25 @@ class ChannelOut(BaseModel):
     api_style: str = Field(description="后端实现短名（openai/echo/stub/a2a/mcp/agui）")
     auth_ref: str | None = Field(default=None, description="密钥引用（原样回显，便于核对填没填错）")
     auth_ready: bool = Field(description="引用是否解析到了真值（前端据此亮绿灯；**不透露值**）")
-    auth_preview: str = Field(default="", description="解析到值时的末四位掩码，如 ••••ab12；未配则空串")
+    auth_preview: str = Field(
+        default="", description="解析到值时的末四位掩码，如 ••••ab12；未配则空串"
+    )
     system_prompt: str | None = Field(default=None, description="系统提示")
     config: dict[str, Any] = Field(default_factory=dict, description="后端私有配置")
-    capabilities: list[str] = Field(default_factory=list, description="能力清单（声明 ∧ 后端真支持）")
-    backend_capabilities: list[str] = Field(default_factory=list, description="后端实现**真的**支持的能力（未接上游时为空）")
+    capabilities: list[str] = Field(
+        default_factory=list, description="能力清单（声明 ∧ 后端真支持）"
+    )
+    backend_capabilities: list[str] = Field(
+        default_factory=list, description="后端实现**真的**支持的能力（未接上游时为空）"
+    )
     components: list[dict[str, Any]] = Field(default_factory=list, description="生成式微组件声明")
     enabled: bool = Field(description="是否启用")
-    archived: bool = Field(description="是否已归档（归档后不在默认列表，需 archived=true 才查得到）")
-    unread: int = Field(description="未读条数（= 侧栏徽标；inbound 才累加，send 的即时回复不计未读）")
+    archived: bool = Field(
+        description="是否已归档（归档后不在默认列表，需 archived=true 才查得到）"
+    )
+    unread: int = Field(
+        description="未读条数（= 侧栏徽标；inbound 才累加，send 的即时回复不计未读）"
+    )
     last_seq: int = Field(description="已分配的最后一个 seq（增量轮询的游标上界）")
     last_message_at: datetime | None = Field(default=None, description="最后一条消息时间（带时区）")
     memory_path: str = Field(description="文件层记忆路径（相对仓库根，posix）")
@@ -141,9 +169,13 @@ class ChannelOut(BaseModel):
 
 
 class ChannelListOut(BaseModel):
-    items: list[ChannelOut] = Field(description="通道列表（按 last_message_at 空值后置、再按名称排）")
+    items: list[ChannelOut] = Field(
+        description="通道列表（按 last_message_at 空值后置、再按名称排）"
+    )
     total: int = Field(description="本次过滤命中数")
-    counts: dict[str, Any] = Field(description="统计：by_type / by_route（嵌套计数）+ unread_total / archived / enabled")
+    counts: dict[str, Any] = Field(
+        description="统计：by_type / by_route（嵌套计数）+ unread_total / archived / enabled"
+    )
 
 
 # ─────────────────────────── 消息层 ───────────────────────────
@@ -158,7 +190,9 @@ class MessageSendIn(BaseModel):
     kind: Literal["text", "card", "tool_call", "stream"] = Field(
         default="text", description="内容形态；一般填 text，卡片由后端产出"
     )
-    payload: dict[str, Any] | None = Field(default=None, description="kind 非 text 时的内容体（会并到 payload 顶层）")
+    payload: dict[str, Any] | None = Field(
+        default=None, description="kind 非 text 时的内容体（会并到 payload 顶层）"
+    )
     deliver: bool | None = Field(
         default=None,
         description="是否真投递给上游。留空=按通道推断（local/stub/广播型只存不发）；"
@@ -174,7 +208,9 @@ class SendOut(BaseModel):
 
     channel_id: str = Field(description="通道 id")
     sent: Envelope = Field(description="人发出的那条（已落库，含 seq）")
-    replies: list[Envelope] = Field(default_factory=list, description="对方的回复（0..n 条；失败时是一条 ok=false 的信封）")
+    replies: list[Envelope] = Field(
+        default_factory=list, description="对方的回复（0..n 条；失败时是一条 ok=false 的信封）"
+    )
     delivered: bool = Field(description="是否真打了上游（false=只存档没投递）")
     last_seq: int = Field(description="本次分配到的最大 seq，前端可直接用作下次 after 游标")
 
@@ -184,14 +220,28 @@ class MessageInboundIn(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    text: str | None = Field(default=None, max_length=20000, description="纯文本内容（与 payload 二选一即可）")
-    kind: Literal["text", "card", "tool_call", "stream"] = Field(default="text", description="内容形态")
-    payload: dict[str, Any] | None = Field(default=None, description="kind=card/tool_call 时的内容体")
-    sender: str | None = Field(default=None, max_length=120, description="发送者显示名；留空用通道名")
-    ts: str | None = Field(default=None, max_length=40, description="对端自己的时间戳（ISO8601）；留空取服务端当前时间")
+    text: str | None = Field(
+        default=None, max_length=20000, description="纯文本内容（与 payload 二选一即可）"
+    )
+    kind: Literal["text", "card", "tool_call", "stream"] = Field(
+        default="text", description="内容形态"
+    )
+    payload: dict[str, Any] | None = Field(
+        default=None, description="kind=card/tool_call 时的内容体"
+    )
+    sender: str | None = Field(
+        default=None, max_length=120, description="发送者显示名；留空用通道名"
+    )
+    ts: str | None = Field(
+        default=None, max_length=40, description="对端自己的时间戳（ISO8601）；留空取服务端当前时间"
+    )
     ok: bool = Field(default=True, description="对端明确报失败时传 false（会带着 error 一起入档）")
-    error: str | None = Field(default=None, max_length=2000, description="失败原因（ok=false 时给人看的那句话）")
-    notify: bool = Field(default=True, description="是否累加未读并广播事件（批量补录历史时传 false）")
+    error: str | None = Field(
+        default=None, max_length=2000, description="失败原因（ok=false 时给人看的那句话）"
+    )
+    notify: bool = Field(
+        default=True, description="是否累加未读并广播事件（批量补录历史时传 false）"
+    )
 
 
 class HistoryOut(BaseModel):
@@ -214,17 +264,23 @@ class AguiInboundIn(BaseModel):
         max_length=400,
         description="AG-UI 事件数组（TEXT_MESSAGE_CONTENT / TOOL_CALL_* / CUSTOM / STATE_* …）；同段文本增量会合并成一条",
     )
-    event: dict[str, Any] | None = Field(default=None, description="只推一条事件时的简写（与 events 二选一）")
+    event: dict[str, Any] | None = Field(
+        default=None, description="只推一条事件时的简写（与 events 二选一）"
+    )
     thread_id: str | None = Field(
         default=None, max_length=120, description="对端的 run/thread 标识（进 payload.meta 便于回溯）"
     )
-    sender: str | None = Field(default=None, max_length=120, description="发送者显示名；留空用通道名")
+    sender: str | None = Field(
+        default=None, max_length=120, description="发送者显示名；留空用通道名"
+    )
 
 
 class AguiOut(BaseModel):
     channel_id: str = Field(description="通道 id")
     accepted: int = Field(description="收到多少条事件")
-    stored: list[Envelope] = Field(default_factory=list, description="实际落库的信封（已合并同段增量）")
+    stored: list[Envelope] = Field(
+        default_factory=list, description="实际落库的信封（已合并同段增量）"
+    )
     skipped: int = Field(description="被忽略的过程事件条数（RUN_STARTED/STEP_* 等不落历史）")
     last_seq: int = Field(description="本次分配到的最大 seq")
 
@@ -236,14 +292,20 @@ class ComponentOut(BaseModel):
     ui_component: str = Field(description="组件标识，如 ag-ui/action-card")
     name: str = Field(default="", description="人话名字")
     description: str = Field(default="", description="它是干什么的")
-    input_schema: dict[str, Any] = Field(default_factory=dict, description="调用参数形状（JSON Schema 子集）")
-    invoke: bool = Field(default=False, description="是否真的可被本后端调用（false=只能由前端渲染，不许出假按钮）")
+    input_schema: dict[str, Any] = Field(
+        default_factory=dict, description="调用参数形状（JSON Schema 子集）"
+    )
+    invoke: bool = Field(
+        default=False, description="是否真的可被本后端调用（false=只能由前端渲染，不许出假按钮）"
+    )
 
 
 class ComponentListOut(BaseModel):
     channel_id: str = Field(description="通道 id")
     items: list[ComponentOut] = Field(description="组件清单")
-    invokable: bool = Field(description="本通道是否具备 component.invoke 能力（false 时 invoke 端点必然 501）")
+    invokable: bool = Field(
+        description="本通道是否具备 component.invoke 能力（false 时 invoke 端点必然 501）"
+    )
 
 
 class ComponentInvokeIn(BaseModel):
@@ -255,7 +317,9 @@ class ComponentInvokeIn(BaseModel):
         description="组件标识，如 ag-ui/action-card（★ 走请求体而不是路径段：这类 id 含斜杠，"
         "放进 URL 会被路径参数截断，编码后又不利于 MCP/AI 直接调用）",
     )
-    args: dict[str, Any] = Field(default_factory=dict, description="按组件 input_schema 填的参数；可空对象")
+    args: dict[str, Any] = Field(
+        default_factory=dict, description="按组件 input_schema 填的参数；可空对象"
+    )
 
 
 class ComponentInvokeOut(BaseModel):
@@ -291,7 +355,9 @@ class ArchiveOut(BaseModel):
     channel_id: str = Field(description="通道 id")
     archived: bool = Field(description="归档后的状态")
     kept: bool = Field(description="是否被手动保留（ephemeral 通道 keep=true 时不再自动归档）")
-    ttl_minutes: int | None = Field(default=None, description="自动归档时限（分钟；非 ephemeral 通道为空）")
+    ttl_minutes: int | None = Field(
+        default=None, description="自动归档时限（分钟；非 ephemeral 通道为空）"
+    )
     reason: str = Field(description="为什么是这个结果（含「谁触发的」）")
 
 
@@ -303,7 +369,9 @@ class ProbeOut(BaseModel):
     api_style: str = Field(description="后端实现短名")
     reachable: bool = Field(description="探到了没有")
     reason: str = Field(default="", description="探不到时的人话原因（含怎么修的线索）")
-    detail: dict[str, Any] = Field(default_factory=dict, description="上游给的额外信息（models / tools / agent_name…）")
+    detail: dict[str, Any] = Field(
+        default_factory=dict, description="上游给的额外信息（models / tools / agent_name…）"
+    )
 
 
 class ProbeAllOut(BaseModel):
@@ -323,4 +391,6 @@ class HealthOut(BaseModel):
     memory_reason: str = Field(default="", description="自检失败原因")
     net_allow_hosts: list[str] = Field(description="当前出网白名单（* 表示已放开全网）")
     api_styles: dict[str, list[str]] = Field(description="A/B 两条路线各自支持的 api_style 取值")
-    dev_only_styles: list[str] = Field(description="只用于联调、不该出现在生产里的 style（如 echo）")
+    dev_only_styles: list[str] = Field(
+        description="只用于联调、不该出现在生产里的 style（如 echo）"
+    )

@@ -85,12 +85,16 @@ class MessageBody(BaseModel):
         max_length=120,
         description="发送者显示名：人发出时固定 `user`，对方发来用通道名/agent 名",
     )
-    ts: str = Field(default_factory=now_iso, description="ISO8601 带时区，如 2026-12-15T17:06:00+08:00")
+    ts: str = Field(
+        default_factory=now_iso, description="ISO8601 带时区，如 2026-12-15T17:06:00+08:00"
+    )
     kind: Literal["text", "card", "tool_call", "stream"] = Field(
         default="text",
         description="text=纯文本；card=生成式卡片（payload.ui_component）；tool_call=工具调用；stream=流式分片",
     )
-    payload: dict[str, Any] = Field(default_factory=dict, description="按 kind 解释的内容体（见契约 §2.2）")
+    payload: dict[str, Any] = Field(
+        default_factory=dict, description="按 kind 解释的内容体（见契约 §2.2）"
+    )
     mid: str = Field(default_factory=new_mid, description="消息 id（去重用，不参与排序）")
 
     @classmethod
@@ -129,7 +133,9 @@ class Envelope(BaseModel):
     seq: int = Field(default=0, ge=0, description="通道内单调序号，历史分页游标")
     direction: Literal["out", "in"] = Field(default="out", description="out=人发出，in=对方发来")
     ok: bool = Field(default=True, description="false 表示这次往来失败（error 里有原因）")
-    error: str | None = Field(default=None, max_length=2000, description="失败原因（人话，ok=true 时为空）")
+    error: str | None = Field(
+        default=None, max_length=2000, description="失败原因（人话，ok=true 时为空）"
+    )
 
     def as_line_dict(self) -> dict[str, Any]:
         """落盘形状（message 还原成 `from` 别名，其余字段名即契约字段名）。"""
@@ -202,8 +208,12 @@ def build_envelope(
         "Literal['local', 'provider', 'a2a', 'group']",
         channel_type if channel_type in CHANNEL_TYPES else "provider",
     )
-    safe_route: Literal["A", "B", "local"] = cast("Literal['A', 'B', 'local']", route if route in ROUTES else "A")
-    safe_dir: Literal["out", "in"] = cast("Literal['out', 'in']", direction if direction in DIRECTIONS else "in")
+    safe_route: Literal["A", "B", "local"] = cast(
+        "Literal['A', 'B', 'local']", route if route in ROUTES else "A"
+    )
+    safe_dir: Literal["out", "in"] = cast(
+        "Literal['out', 'in']", direction if direction in DIRECTIONS else "in"
+    )
     body = MessageBody.make(
         sender=sender or "user",
         kind=safe_kind,
@@ -327,7 +337,9 @@ def to_agui_events(env: Envelope, *, run_id: str | None = None) -> list[dict[str
             )
         out.append({"type": "TOOL_CALL_END", "toolCallId": call_id})
         if state == "error":
-            out.append({"type": "RUN_ERROR", "runId": rid, "message": str(payload.get("error") or "tool failed")})
+            out.append({"type": "RUN_ERROR", "runId": rid, "message": str(payload.get(
+                "error") or "tool failed")}
+            )
     else:  # card：生成式微组件即工具产物，AG-UI 里没有对应内置族 ⇒ 走 CUSTOM
         out.append(
             {
@@ -376,7 +388,9 @@ def from_agui_event(event: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
             "props": raw_props if isinstance(raw_props, dict) else value,
         }
     if etype == "RUN_ERROR":
-        return "text", {"text": "", "error_event": True, "error": str(event.get("message") or "run error")}
+        return "text", {"text": "", "error_event": True, "error": str(event.get(
+            "message") or "run error")
+        }
     if etype in ("STATE_SNAPSHOT", "STATE_DELTA", "MESSAGES_SNAPSHOT", "RAW"):
         return "card", {
             "text": "",

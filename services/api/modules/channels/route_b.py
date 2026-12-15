@@ -167,7 +167,9 @@ class A2ABackend:
         if data.get("error"):
             err = data["error"]
             msg = err.get("message") if isinstance(err, dict) else err
-            raise UpstreamError(f"对端 JSON-RPC 报错：{_brief(json.dumps(err, ensure_ascii=False)) or msg}")
+            raise UpstreamError(
+                f"对端 JSON-RPC 报错：{_brief(json.dumps(err, ensure_ascii=False)) or msg}"
+            )
         result = data.get("result") if isinstance(data.get("result"), dict | list | str) else data
         return self._parse(result, ctx)
 
@@ -245,7 +247,11 @@ class A2ABackend:
                     if isinstance(s, dict)
                 ][:20],
             }
-        return {"reachable": True, "reason": "端点可达，但未取到 agent card（可能只实现了 SendMessage）", "url": url}
+        return {
+            "reachable": True,
+            "reason": "端点可达，但未取到 agent card（可能只实现了 SendMessage）",
+            "url": url
+        }
 
 
 def _from_parts(parts: Any, ctx: ChannelContext) -> list[Reply]:
@@ -298,7 +304,9 @@ class MCPBackend:
     def _url(self, ctx: ChannelContext) -> str:
         endpoint = (ctx.endpoint or "").strip()
         if not endpoint:
-            raise ServiceUnavailableError(f"通道 {ctx.channel_id} 未填 endpoint（形如 mcp://host/mcp 或 https://host/mcp）")
+            raise ServiceUnavailableError(
+                f"通道 {ctx.channel_id} 未填 endpoint（形如 mcp://host/mcp 或 https://host/mcp）"
+            )
         scheme, host, tail = split_endpoint(endpoint)
         if scheme == "mcp" and host:
             base = str(ctx.cfg("url", "")).strip()
@@ -332,14 +340,20 @@ class MCPBackend:
         scheme, host, tail = split_endpoint((ctx.endpoint or "").strip())
         tool = str(ctx.cfg("tool") or ctx.model or "").strip()
         if scheme == "mcp" and host and not tail and not tool:
-            raise ValidationError("mcp:// 端点要指到工具：mcp://<host>/<path>/<tool> 或写 config.tool")
+            raise ValidationError(
+                "mcp:// 端点要指到工具：mcp://<host>/<path>/<tool> 或写 config.tool"
+            )
         url = self._url(ctx)
         data = _post_rpc(ctx, url, self.build_payload(ctx, text, history))
         if data.get("error"):
-            raise UpstreamError(f"MCP 报错：{_brief(json.dumps(data['error'], ensure_ascii=False))}")
+            raise UpstreamError(
+                f"MCP 报错：{_brief(json.dumps(data['error'], ensure_ascii=False))}"
+            )
         result = data.get("result")
         if not isinstance(result, dict):
-            raise UpstreamError(f"MCP result 形状意外：{_brief(json.dumps(result, ensure_ascii=False))}")
+            raise UpstreamError(
+                f"MCP result 形状意外：{_brief(json.dumps(result, ensure_ascii=False))}"
+            )
         if result.get("isError"):
             return [
                 Reply(
@@ -388,7 +402,9 @@ class MCPBackend:
     def probe(self, ctx: ChannelContext) -> dict[str, Any]:
         url = self._url(ctx)
         try:
-            params = {"jsonrpc": "2.0", "id": uuid.uuid4().hex, "method": "tools/list", "params": {}}
+            params = {"jsonrpc": "2.0", "id": uuid.uuid4().hex, "method": "tools/list", "params": {
+                }
+            }
             data = _post_rpc(ctx, url, params)
         except (UpstreamError, ServiceUnavailableError) as exc:
             return {"reachable": False, "reason": getattr(exc, "detail", str(exc)), "url": url}
@@ -457,8 +473,12 @@ def agui_events_from_envs(envs: Sequence[Envelope], *, thread_id: str = "") -> l
     ]
     for env in envs:
         if env.direction == "out":
-            events.append({"type": "RUN_STARTED", "threadId": thread_id, "runId": f"user-{env.seq}"})
-            events.append({"type": "TEXT_MESSAGE_START", "messageId": env.message.mid, "role": "user"})
+            events.append({
+                "type": "RUN_STARTED", "threadId": thread_id, "runId": f"user-{env.seq}"}
+            )
+            events.append({
+                "type": "TEXT_MESSAGE_START", "messageId": env.message.mid, "role": "user"}
+            )
             events.append(
                 {"type": "TEXT_MESSAGE_CONTENT", "messageId": env.message.mid, "delta": env.text}
             )
@@ -466,7 +486,9 @@ def agui_events_from_envs(envs: Sequence[Envelope], *, thread_id: str = "") -> l
             continue
         for ev in agui_map(env):
             events.append(ev)
-    events.append({"type": "RUN_FINISHED", "threadId": thread_id, "runId": f"run-{thread_id or 'ch'}"})
+    events.append({
+        "type": "RUN_FINISHED", "threadId": thread_id, "runId": f"run-{thread_id or 'ch'}"}
+    )
     return events
 
 
@@ -539,7 +561,9 @@ def merge_agui_events(events: Sequence[dict[str, Any]]) -> list[tuple[str, dict[
             and merged[-1][1].get("text") is not None
             and "error" not in merged[-1][1]
         ):
-            merged[-1][1]["text"] = str(merged[-1][1].get("text") or "") + str(payload.get("text") or "")
+            merged[-1][1]["text"] = str(merged[-1][1].get("text") or "") + str(payload.get(
+                "text") or ""
+            )
             continue
         merged.append([kind, dict(payload)])
 

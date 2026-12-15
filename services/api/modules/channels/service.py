@@ -152,24 +152,34 @@ class ChannelService:
           看起来只是别扭，落到运行时就是「拿 chat/completions 的解析器去读 JSON-RPC 响应」。
         """
         if channel_type not in CHANNEL_TYPES:
-            raise ValidationError(f"未知通道类型 {channel_type!r}（可用：{', '.join(CHANNEL_TYPES)}）")
+            raise ValidationError(
+                f"未知通道类型 {channel_type!r}（可用：{', '.join(CHANNEL_TYPES)}）"
+            )
         default_route = {"provider": "A", "a2a": "B", "group": "B", "local": "local"}[channel_type]
         chosen = route or default_route
         if chosen not in ROUTES:
             raise ValidationError(f"未知路线 {chosen!r}（可用：A / B / local）")
         if channel_type == "provider" and chosen == "local":
-            raise ValidationError("type=provider 是外部大模型，不能走 local 路线（本进程 AI 请用 type=local）")
+            raise ValidationError(
+                "type=provider 是外部大模型，不能走 local 路线（本进程 AI 请用 type=local）"
+            )
         if channel_type == "local" and chosen == "B":
-            raise ValidationError("type=local 是本进程 AI，不接外部协议（外部 Agent 请用 type=a2a）")
+            raise ValidationError(
+                "type=local 是本进程 AI，不接外部协议（外部 Agent 请用 type=a2a）"
+            )
         style = (api_style or "").strip().lower()
         if chosen == "A":
             style = style or "openai"
             if style not in route_a.STYLES:
-                raise ValidationError(f"A 路线不支持 api_style={style!r}（可用：{', '.join(route_a.STYLES)}）")
+                raise ValidationError(
+                    f"A 路线不支持 api_style={style!r}（可用：{', '.join(route_a.STYLES)}）"
+                )
         elif chosen == "B":
             style = style or route_b.style_from_endpoint(endpoint)
             if style not in route_b.B_STYLES:
-                raise ValidationError(f"B 路线不支持 api_style={style!r}（可用：{', '.join(route_b.B_STYLES)}）")
+                raise ValidationError(
+                    f"B 路线不支持 api_style={style!r}（可用：{', '.join(route_b.B_STYLES)}）"
+                )
         else:
             style = style or "local"
         return chosen, ROUTE_IMPL[chosen], style
@@ -381,12 +391,18 @@ class ChannelService:
         channel_type = str(body.get("type") or "provider")
         endpoint = (body.get("endpoint") or "").strip() or None
         api_style_in = body.get("api_style")
-        route, route_impl, style = self._derive_route(channel_type, body.get("route"), api_style_in, endpoint)
+        route, route_impl, style = self._derive_route(channel_type, body.get(
+            "route"), api_style_in, endpoint
+        )
         config = self._validate_config(body.get("config"))
         channel_class = str(body.get("channel_class") or "resident")
         if channel_class not in ("resident", "broadcast", "ephemeral"):
-            raise ValidationError(f"未知 channel_class {channel_class!r}（可用：resident / broadcast / ephemeral）")
-        cid = str(body.get("channel_id") or "").strip() or self._auto_id(str(body.get("name") or ""), channel_type)
+            raise ValidationError(
+                f"未知 channel_class {channel_class!r}（可用：resident / broadcast / ephemeral）"
+            )
+        cid = str(body.get("channel_id") or "").strip() or self._auto_id(str(body.get(
+            "name") or ""), channel_type
+        )
         if not is_valid_channel_id(cid):
             raise ValidationError(
                 f"非法 channel_id：{cid!r}。要求 ^[a-z0-9][a-z0-9_-]{{0,63}}$（小写字母/数字/_/-，同时是文件名）"
@@ -435,7 +451,9 @@ class ChannelService:
 
     def _auto_id(self, name: str, channel_type: str) -> str:
         base = _slugify(name) or channel_type
-        prefix = {"provider": "ch", "a2a": "ag", "group": "gp", "local": "lo"}.get(channel_type, "ch")
+        prefix = {"provider": "ch", "a2a": "ag", "group": "gp", "local": "lo"}.get(
+            channel_type, "ch"
+        )
         candidate = f"{prefix}_{base}"[:64].strip("_") or f"{prefix}_channel"
         if self.db.get(ChannelRow, candidate) is None and is_valid_channel_id(candidate):
             return candidate
@@ -453,7 +471,9 @@ class ChannelService:
         if "config" in given:
             row.config = self._validate_config(given["config"])
         if "capabilities" in given:
-            row.capabilities = _clean_str_list(given["capabilities"], field="capabilities", limit=40)
+            row.capabilities = _clean_str_list(given[
+                "capabilities"], field="capabilities", limit=40
+            )
         if "components" in given:
             row.components = _clean_components(given["components"])
         if "channel_class" in given:
@@ -591,7 +611,9 @@ class ChannelService:
                     ok=False, error=str(err_text)[:2000],
                 )
                 self.db.commit()
-                _emit("channels.message.received", {"channel_id": row.id, "seq": failed.seq, "ok": False})
+                _emit("channels.message.received", {
+                    "channel_id": row.id, "seq": failed.seq, "ok": False}
+                )
             except Exception as store_exc:  # noqa: BLE001
                 self.db.rollback()
                 log.warning("失败信封未能写入历史（%s/%s）：%s", row.id, err_text, store_exc)
@@ -610,7 +632,13 @@ class ChannelService:
         for env in replies:
             _emit(
                 "channels.message.received",
-                {"channel_id": row.id, "seq": env.seq, "ok": env.ok, "kind": env.message.kind, "direction": "in"},
+                {
+                    "channel_id": row.id,
+                    "seq": env.seq,
+                    "ok": env.ok,
+                    "kind": env.message.kind,
+                    "direction": "in"
+                },
             )
         return payload_out
 
@@ -693,13 +721,17 @@ class ChannelService:
         if isinstance(event, dict):
             incoming.append(event)
         merged = merge_agui_events(incoming)
-        skipped = len(incoming) - len([e for e in incoming if isinstance(e, dict) and _is_meaningful(e)])
+        skipped = len(incoming) - len([e for e in incoming if isinstance(e, dict) and _is_meaningful(
+            e)]
+        )
         stored: list[Envelope] = []
         for kind, payload in merged:
             payload.setdefault("meta", {})
             if thread_id:
                 payload["meta"]["thread_id"] = thread_id
-            env = self._store(row, sender=sender or row.name, kind=kind, payload=payload, direction="in")
+            env = self._store(
+                row, sender=sender or row.name, kind=kind, payload=payload, direction="in"
+            )
             stored.append(env)
         if stored:
             row.unread = int(row.unread or 0) + len(stored)
@@ -727,14 +759,18 @@ class ChannelService:
             env = from_dict(raw)
             if env is not None:
                 events.extend(to_agui_events(env))
-        return {"channel_id": row.id, "events": events, "count": len(events), "next_after": page["next_after"]}
+        return {"channel_id": row.id, "events": events, "count": len(events), "next_after": page[
+            "next_after"]
+        }
 
     def mark_read(self, channel_id: str) -> dict[str, Any]:
         row = self._require(channel_id)
         row.unread = 0
         self.db.commit()
         out = self._public(row)
-        _emit("channels.channel.updated", {"channel_id": row.id, "changed": ["unread"], "unread": 0})
+        _emit("channels.channel.updated", {"channel_id": row.id, "changed": [
+            "unread"], "unread": 0}
+        )
         return {"channel_id": row.id, "unread": 0, "last_seq": out["last_seq"]}
 
     # ─────────────────────── 生命周期（三等公民） ───────────────────────
@@ -760,13 +796,17 @@ class ChannelService:
             config["keep"] = bool(keep)
             row.config = config
         self.db.commit()
-        _emit("channels.channel.archived", {"channel_id": row.id, "archived": False, "by": "manual"})
+        _emit("channels.channel.archived", {
+            "channel_id": row.id, "archived": False, "by": "manual"}
+        )
         return {
             "channel_id": row.id,
             "archived": False,
             "kept": bool(config.get("keep")),
             "ttl_minutes": config.get("ttl_minutes") if row.channel_class == "ephemeral" else None,
-            "reason": "手动恢复为活跃通道" + ("（已标记保留，不再自动归档）" if config.get("keep") else ""),
+            "reason": "手动恢复为活跃通道" + ("（已标记保留，不再自动归档）" if config.get(
+                "keep") else ""
+            ),
         }
 
     # ─────────────────────── 能力层（Component as Tool） ───────────────────────
@@ -797,9 +837,13 @@ class ChannelService:
                 f"通道 {row.id} 未声明能力 {CAP_COMPONENT_INVOKE}：Component as Tool 不可用。"
                 "要开就在 PATCH 里把它加进 capabilities，并同时声明 components"
             )
-        known = {str((c or {}).get("ui_component")) for c in (row.components or []) if isinstance(c, dict)}
+        known = {str((c or {}).get("ui_component")) for c in (row.components or []) if isinstance(
+            c, dict)
+        }
         if ui_component not in known:
-            raise NotFoundError(f"该通道没有组件 {ui_component!r}（已声明：{', '.join(sorted(x for x in known if x)) or '无'}）")
+            raise NotFoundError(
+                f"该通道没有组件 {ui_component!r}（已声明：{', '.join(sorted(x for x in known if x)) or '无'}）"
+            )
         if not row.enabled:
             raise ServiceUnavailableError(f"通道 {row.id} 已停用")
         # ★ 组件自己声明「只给人看」时后端也不接这个活：
@@ -868,7 +912,9 @@ class ChannelService:
     def memory_stats(self, channel_id: str) -> dict[str, Any]:
         row = self._require(channel_id)
         st = memory.stats(row.id)
-        return {"channel_id": row.id, "memory_path": row.memory_path or memory.rel_path(row.id), **st}
+        return {"channel_id": row.id, "memory_path": row.memory_path or memory.rel_path(
+            row.id), **st
+        }
 
     def memory_files(self) -> dict[str, Any]:
         writable, reason = memory.probe_writable()
@@ -894,7 +940,9 @@ class ChannelService:
             "api_style": row.api_style,
         }
         if not row.enabled:
-            return {**base, "reachable": False, "reason": "通道已停用（enabled=false）", "detail": {}}
+            return {**base, "reachable": False, "reason": "通道已停用（enabled=false）", "detail": {
+                }
+            }
         try:
             backend = self._backend(row)
         except ServiceUnavailableError as exc:
@@ -902,9 +950,14 @@ class ChannelService:
         try:
             res = backend.probe(self._ctx(row))
         except Exception as exc:  # noqa: BLE001 - 探测失败本身不是业务失败，报出来就行
-            res = {"reachable": False, "reason": f"{type(exc).__name__}: {getattr(exc, 'detail', None) or exc}"}
+            res = {
+                "reachable": False,
+                "reason": f"{type(exc).__name__}: {getattr(exc, 'detail', None) or exc}"
+            }
         reason = str(res.pop("reason", "") or "")
-        return {**base, "reachable": bool(res.pop("reachable", False)), "reason": reason, "detail": res}
+        return {**base, "reachable": bool(res.pop(
+            "reachable", False)), "reason": reason, "detail": res
+        }
 
     def probe_all(self, *, include_disabled: bool = False) -> dict[str, Any]:
         items: list[dict[str, Any]] = []

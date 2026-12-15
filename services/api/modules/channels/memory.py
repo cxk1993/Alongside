@@ -168,7 +168,9 @@ def stats(channel_id: str) -> dict[str, Any]:
         "good_lines": good,
         "bad_lines": bad,
         "bytes": path.stat().st_size,
-        "mtime": __import__("datetime").datetime.fromtimestamp(path.stat().st_mtime).isoformat(timespec="seconds"),
+        "mtime": __import__("datetime").datetime.fromtimestamp(path.stat().st_mtime).isoformat(
+            timespec="seconds"
+        ),
     }
 
 

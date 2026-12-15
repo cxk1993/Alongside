@@ -43,6 +43,17 @@ _METHOD_BY_VERB: dict[str, str] = {
     #   AI 能建任务却没有任何工具让它跑起来。
     "dispatch": "POST",
     "report": "POST",
+    # ★ ningxi 2026-12-15（标准通道 v0）：消息面与组件面的六个动词。
+    #   与 dispatch/report 同一类病灶——`provides` 写了、动词表没有，
+    #   `derive_tool` 就**静默丢弃**：AI 看得见能力声明，工具面上却没有工具，
+    #   于是「通道能列能删，就是不能发消息」。补表而不是改命名：
+    #   命名（channels.message.send）是给人与 AI 读契约用的，不该迁就映射表。
+    "send": "POST",
+    "inbound": "POST",
+    "invoke": "POST",
+    "archive": "POST",
+    "restore": "POST",
+    "mark-read": "POST",
     # ★ bidiu 2026-11-21（B1 提案层）：签字/作废/撤销是 POST 子路由
     #   （/proposals/{id}/approve|reject|undo，路径经 manifest api.tools 显式映射）。
     "approve": "POST",
@@ -54,7 +65,9 @@ _METHOD_BY_VERB: dict[str, str] = {
 
 # 写类动词集合（审计用：落在集合里的 tool 调用要落 audit_log）。
 WRITE_VERBS: frozenset[str] = frozenset(
-    {"write", "create", "update", "patch", "delete", "remove", "dispatch", "report", "approve", "reject", "undo"}
+    {"write", "create", "update", "patch", "delete", "remove", "dispatch", "report", "approve", "reject", "undo",
+     # ★ 通道 v0（ningxi 2026-12-15）：这六个都会改状态或落消息，调用后同样要落审计
+     "send", "inbound", "invoke", "archive", "restore", "mark-read"}
 )
 #（ISSUE-008 方案 A，2026-09-20）不规则/语义命名路由的显式映射不在本文件——
 # 在各插件 manifest 的 api.tools（resource → 路由段，声明则优先，未声明走机械

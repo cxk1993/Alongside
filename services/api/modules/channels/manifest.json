@@ -1,0 +1,68 @@
+{
+  "id": "channels",
+  "name": "标准通道",
+  "version": "0.1.0",
+  "kind": "builtin",
+  "minKernel": "0.1.0",
+  "kernelApi": "^1",
+  "icon": "chat",
+  "description": "标准通道 v0：外部大模型 API（A 路线 Provider 聚合）与外部 Agent（B 路线 MCP / A2A / AG-UI）统一映射为「好友式」消息通道。五层：身份层（channel_id + 类型）/ 消息层（统一信封）/ 接入层（A|B 后端抽象）/ 能力层（Component as Tool）/ 会话层（data/memory/<channel_id>.jsonl 文件层持久化）。契约本体见 docs/specs/std-channel-v0.md。",
+  "author": "ningxi",
+  "entry": "",
+  "api": {
+    "base": "/api/v1/channels",
+    "openapi": "/api/v1/channels/openapi.json",
+    "health": "/api/v1/channels/health",
+    "tools": {
+      "channel.list": "/api/v1/channels",
+      "channel.create": "/api/v1/channels",
+      "channel.read": "/api/v1/channels/{channel_id}",
+      "channel.patch": "/api/v1/channels/{channel_id}",
+      "channel.delete": "/api/v1/channels/{channel_id}",
+      "channel.archive": "/api/v1/channels/{channel_id}/archive",
+      "channel.restore": "/api/v1/channels/{channel_id}/restore",
+      "channel.mark-read": "/api/v1/channels/{channel_id}/read",
+      "message.send": "/api/v1/channels/{channel_id}/messages",
+      "message.read": "/api/v1/channels/{channel_id}/messages",
+      "message.inbound": "/api/v1/channels/{channel_id}/messages/inbound",
+      "component.list": "/api/v1/channels/{channel_id}/components",
+      "component.invoke": "/api/v1/channels/{channel_id}/components/invoke",
+      "health.read": "/api/v1/channels/health"
+    }
+  },
+  "provides": [
+    "channels.channel.list",
+    "channels.channel.read",
+    "channels.channel.create",
+    "channels.channel.patch",
+    "channels.channel.delete",
+    "channels.channel.archive",
+    "channels.channel.restore",
+    "channels.channel.mark-read",
+    "channels.message.send",
+    "channels.message.read",
+    "channels.message.inbound",
+    "channels.component.list",
+    "channels.component.invoke",
+    "channels.health.read"
+  ],
+  "requires": [],
+  "slots": [],
+  "emits": [
+    "channels.channel.created",
+    "channels.channel.updated",
+    "channels.channel.deleted",
+    "channels.channel.archived",
+    "channels.message.sent",
+    "channels.message.received"
+  ],
+  "consumes": [],
+  "permissions": [
+    "db:own",
+    "fs:plugin",
+    "net:out:127.0.0.1",
+    "net:out:localhost"
+  ],
+  "migrations": "migrations",
+  "settingsSchema": "settings.schema.json"
+}
